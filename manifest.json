@@ -1,0 +1,10 @@
+{
+  "name": "குரல் பில் (KuralBill)",
+  "short_name": "KuralBill",
+  "description": "Voice Smart Cart Billing app for quick shop billing",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f8f7",
+  "theme_color": "#0f766e"
+}
