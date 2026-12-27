@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>குரல் பில் (KuralBill) • Voice Smart Cart Billing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #f6f8f7;
+      --bg-card: #ffffff;
+      --brand-teal: #0f766e;
+      --brand-green: #16a34a;
+      --ink-main: #0f172a;
+      --ink-muted: #475569;
+    }
+
+    * {
+      font-family: 'Noto Sans Tamil', 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--ink-main);
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55); transform: scale(1); }
+      70% { box-shadow: 0 0 0 18px rgba(22, 163, 74, 0); transform: scale(1.04); }
+      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); transform: scale(1); }
+    }
+
+    @keyframes micActivePulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6); transform: scale(1); }
+      70% { box-shadow: 0 0 0 20px rgba(220, 38, 38, 0); transform: scale(1.06); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); transform: scale(1); }
+    }
+
+    .mic-idle {
+      background: linear-gradient(135deg, #0f766e, #16a34a);
+      animation: micPulse 2.2s infinite ease-in-out;
+    }
+
+    .mic-listening {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      animation: micActivePulse 1.1s infinite ease-in-out;
+    }
+
+    #printReceiptSheet {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #printReceiptSheet {
+        display: block !important;
+        width: 100%;
+        max-width: 210mm;
+        margin: 0 auto;
+        padding: 12mm;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Banner (Never uses alert/confirm) -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden no-print pointer-events-none">
+    <div class="bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-2xl shadow-xl border border-slate-700 max-w-[92vw] text-center">
+      <span id="toastText"></span>
+    </div>
+  </div>
+
+  <!-- 1. PERMANENT SINGLE-TIME LOGIN GATE -->
+  <section id="loginView" class="min-h-screen w-full flex items-center justify-center px-4 py-8 bg-gradient-to-b from-teal-800 via-teal-900 to-slate-950 no-print">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-6 space-y-5 border border-teal-100">
+      <div class="text-center space-y-1.5">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-teal-700 to-green-600 text-white flex items-center justify-center shadow-lg">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" />
+          </svg>
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900">குரல் பில்</h1>
+        <p class="text-xs font-bold text-teal-700">KuralBill • Voice Smart Cart</p>
+        <p class="text-xs text-slate-500">ஒருமுறை உள்நுழைந்தால் போதும் • Permanent Shop Login</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
+        <div>
+          <label for="shopNameInput" class="block text-xs font-bold text-slate-700 mb-1">
+            கடை பெயர் (Shop Name) *
+          </label>
+          <input id="shopNameInput" type="text" required placeholder="எ.கா: அன்பு மளிகை / Anbu Stores"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+
+        <div>
+          <label for="ownerContactInput" class="block text-xs font-bold text-slate-700 mb-1">
+            உரிமையாளர் ஈமெயில் / போன் (Owner Email or Phone) *
+          </label>
+          <input id="ownerContactInput" type="text" required placeholder="9876543210 அல்லது owner@shop.com"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+
+        <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600"></p>
+
+        <button type="submit"
+          class="w-full py-3 rounded-2xl bg-gradient-to-r from-teal-700 to-green-600 hover:opacity-95 active:scale-[0.99] text-white font-extrabold text-sm shadow-md transition">
+          உள்ளே செல் • Save & Continue
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. MAIN BILLING APP -->
+  <div id="appView" class="hidden min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-teal-800 text-white shadow-md no-print">
+      <div class="max-w-lg mx-auto px-3.5 py-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="headerShopName" class="text-base sm:text-lg font-extrabold truncate">எனது கடை</h1>
+            <span id="headerOwnerBadge" class="text-[10px] font-bold bg-white/15 border border-white/25 px-2 py-0.5 rounded-full truncate max-w-[120px]">Owner</span>
+          </div>
+          <p id="voiceStatusLine" class="text-[11px] text-teal-100 truncate">Voice Ready • தமிழ் / English</p>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="langCycleBtn" onclick="cycleLanguageMode()" class="bg-white/15 hover:bg-white/25 active:scale-95 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-white/25 transition">
+            <span id="langModeLabel">தமிழ்</span>
+          </button>
+
+          <button onclick="openHistoryModal()" title="Bill History" class="bg-white/15 hover:bg-white/25 active:scale-95 p-2 rounded-xl border border-white/25 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </button>
+
+          <button onclick="logoutSession()" class="bg-rose-600/90 hover:bg-rose-700 active:scale-95 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-white/20 transition">
+            Logout / மாற்று
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Scrollable Content -->
+    <main class="flex-1 max-w-lg w-full mx-auto px-3.5 pt-3 pb-52 space-y-3 no-print">
+
+      <!-- Embedded WebView / Permission Diagnostics Banner -->
+      <div id="micWarningBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl p-3 space-y-2 text-xs">
+        <p id="micWarningText" class="font-bold leading-snug">
+          மைக் அனுமதி தடுக்கப்பட்டுள்ளது அல்லது In-App Preview-ல் உள்ளது.
+        </p>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openInChromeTab()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-3 py-1.5 rounded-xl text-[11px]">
+            புதிய டேபில் திற (Open in Chrome)
+          </button>
+          <button onclick="requestMicPermission()" class="bg-amber-700 hover:bg-amber-800 text-white font-bold px-3 py-1.5 rounded-xl text-[11px]">
+            மைக் அனுமதி கேள்
+          </button>
+        </div>
+      </div>
+
+      <!-- Customer Name & 10-Digit Mobile Card -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-teal-800">வாடிக்கையாளர் விவரம் (Customer)</span>
+          <span class="text-[11px] text-slate-500">குரலிலும் சொல்லலாம்: "வாடிக்கையாளர் ரமேஷ்"</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="custNameInput" type="text" placeholder="வாடிக்கையாளர் பெயர் / Name" oninput="saveCustomerDraft()"
+            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          <input id="custPhoneInput" type="tel" maxlength="15" placeholder="10-இலக்க மொபைல் / Mobile" oninput="saveCustomerDraft()"
+            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+      </section>
+
+      <!-- Live Transcript Strip -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">கேட்ட குரல் / Transcript</p>
+          <p id="transcriptDisplay" class="text-xs sm:text-sm font-semibold text-slate-800 truncate">
+            எ.கா: "2 கிலோ அரிசி 60 ரூபாய்" • "3 பீஸ் சோப்பு 40"
+          </p>
+        </div>
+        <button onclick="openManualModal()" class="shrink-0 text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2.5 py-1.5 rounded-xl transition">
+          + Edit
+        </button>
+      </section>
+
+      <!-- Bill Cart Items (STRICT 4 SEPARATE LINES PER ITEM) -->
+      <section class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-sm font-extrabold text-slate-900">பில் கார்ட் (Bill Cart)</h2>
+          <button onclick="clearBillItems()" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition">
+            Clear / அழி
+          </button>
+        </div>
+
+        <div id="billCartList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- Total Rate Summary Card (Above Bottom Dock) -->
+      <section class="bg-white rounded-2xl border-2 border-teal-700/20 shadow-sm p-4 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold text-slate-500">டோட்டல் ரேட் / Grand Total</p>
+          <p id="summaryGrandTotal" class="text-2xl font-extrabold text-teal-800">₹0.00</p>
+          <p class="text-xs font-semibold text-slate-600 mt-0.5">
+            மொத்தப் பொருட்கள் (Total Items): <span id="summaryItemCount" class="font-extrabold text-slate-900">0</span>
+          </p>
+        </div>
+
+        <button onclick="speakGrandTotal()" class="bg-teal-50 hover:bg-teal-100 active:scale-95 text-teal-800 border border-teal-200 rounded-2xl px-3.5 py-3 flex flex-col items-center justify-center gap-1 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07" />
+          </svg>
+          <span class="text-[11px] font-extrabold">சொல்லு</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Bottom-Anchored Dock (Never Overlaps Scrollable Content) -->
+    <footer class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-6px_24px_rgba(15,23,42,0.08)] no-print">
+      <div class="max-w-lg mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+        <!-- Left: Hands-Free Toggle & Manual Backup -->
+        <div class="flex flex-col gap-1.5 shrink-0">
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer select-none bg-slate-100 px-2.5 py-1 rounded-xl">
+            <input id="handsFreeCheckbox" type="checkbox" class="accent-teal-700 rounded" />
+            <span>Hands-Free</span>
+          </label>
+          <button onclick="openManualModal()" class="text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-xl transition">
+            + கைமுறை
+          </button>
+        </div>
+
+        <!-- Center: Pulsing Tap-to-Mic -->
+        <button id="micButton" onclick="toggleVoiceMic()" aria-label="Tap to Mic"
+          class="mic-idle w-16 h-16 rounded-full text-white flex flex-col items-center justify-center shadow-lg active:scale-95 transition shrink-0">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" />
+          </svg>
+          <span id="micBtnLabel" class="text-[9px] font-extrabold mt-0.5">MIC</span>
+        </button>
+
+        <!-- Right: Single Prominent PDF + Direct WhatsApp Button -->
+        <button onclick="sendPdfAndWhatsApp()"
+          class="flex-1 bg-gradient-to-r from-teal-700 to-green-600 hover:opacity-95 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm py-3.5 px-3 rounded-2xl shadow-md flex items-center justify-center gap-1.5 transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 12l-4-4m4 4l4-4M4 20h16" />
+          </svg>
+          <span>PDF அனுப்பு (Share PDF)</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Manual Backup / Edit Item Modal -->
+  <div id="manualModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 px-4 no-print">
+    <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 id="manualModalTitle" class="text-base font-extrabold text-slate-900">பொருள் சேர் / மாற்று</h3>
+        <button onclick="closeManualModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+      </div>
+
+      <input id="editItemId" type="hidden" />
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">பொருள் / Item Name</label>
+        <input id="mItemName" type="text" placeholder="எ.கா: அரிசி / Rice"
+          class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">அளவு / Qty</label>
+          <input id="mItemQty" type="number" step="0.01" min="0.01" value="1"
+            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">அலகு / Unit</label>
+          <select id="mItemUnit" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600">
+            <option value="கிலோ">கிலோ</option>
+            <option value="கிராம்">கிராம்</option>
+            <option value="பீஸ்">பீஸ்</option>
+            <option value="பேக்">பேக்</option>
+            <option value="லிட்டர்">லிட்டர்</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">ரேட் / Rate (₹)</label>
+        <input id="mItemRate" type="number" step="0.01" min="0" placeholder="60"
+          class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeManualModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">ரத்து</button>
+        <button onclick="saveManualItem()" class="flex-1 py-2.5 rounded-xl bg-teal-700 text-white font-extrabold text-sm">சேமி</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 px-4 no-print">
+    <div class="w-full max-w-md bg-white rounded-3xl p-5 shadow-2xl max-h-[82vh] flex flex-col space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">பில் வரலாறு (Bill History)</h3>
+        <button onclick="closeHistoryModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+      </div>
+      <div id="historyList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Printable Receipt Sheet (A4 / Thermal PDF) -->
+  <div id="printReceiptSheet">
+    <div style="text-align:center; border-bottom:2px solid #0f766e; padding-bottom:8px; margin-bottom:10px;">
+      <h2 id="printShop" style="margin:0; font-size:20px; font-weight:800;"></h2>
+      <p id="printOwner" style="margin:2px 0 0; font-size:12px; color:#334155;"></p>
+      <p id="printMeta" style="margin:4px 0 0; font-size:11px; color:#475569;"></p>
+    </div>
+    <div id="printCustomerLine" style="margin-bottom:10px; font-size:12px; font-weight:700;"></div>
+    <div id="printRows"></div>
+    <div style="border-top:2px solid #0f766e; margin-top:12px; padding-top:8px; display:flex; justify-content:space-between; font-size:16px; font-weight:800;">
+      <span>டோட்டல் ரேட் / TOTAL</span>
+      <span id="printGrandTotal">₹0.00</span>
+    </div>
+    <p style="text-align:center; margin-top:16px; font-size:11px; color:#64748b;">நன்றி! மீண்டும் வருக! • KuralBill</p>
+  </div>
+
+  <script>
+    const SESSION_KEY = 'kuralbill_session_v3';
+    const ITEMS_KEY = 'kuralbill_cart_v3';
+    const HISTORY_KEY = 'kuralbill_history_v3';
+    const CUST_KEY = 'kuralbill_customer_v3';
+
+    const LANG_MODES = ['ta-IN', 'en-IN', 'auto'];
+    const LANG_LABELS = { 'ta-IN': 'தமிழ்', 'en-IN': 'EN', 'auto': 'Auto' };
+
+    let currentSession = null;
+    let cartItems = [];
+    let billHistory = [];
+    let langModeIndex = 0;
+    let recognition = null;
+    let isListening = false;
+    let manualStopRequested = false;
+
+    const TAMIL_NUMBERS = {
+      'ஒன்று': '1', 'ஒரு': '1', 'ஒன்னு': '1', 'one': '1',
+      'இரண்டு': '2', 'இரண்டரை': '2.5', 'ரெண்டு': '2', 'two': '2',
+      'மூன்று': '3', 'மூணு': '3', 'three': '3',
+      'நான்கு': '4', 'நாலு': '4', 'four': '4',
+      'ஐந்து': '5', 'அஞ்சு': '5', 'five': '5',
+      'ஆறு': '6', 'six': '6',
+      'ஏழு': '7', 'seven': '7',
+      'எட்டு': '8', 'eight': '8',
+      'ஒன்பது': '9', 'nine': '9',
+      'பத்து': '10', 'ten': '10',
+      'அரை': '0.5', 'half': '0.5'
+    };
+
+    const UNIT_ALIASES = [
+      { unit: 'கிலோ', patterns: ['கிலோ', 'கிலோஸ்', 'kg', 'kgs', 'kilo', 'kilos', 'kilogram'] },
+      { unit: 'கிராம்', patterns: ['கிராம்', 'கிராம்ஸ்', 'gram', 'grams', 'gm', 'gms', 'g'] },
+      { unit: 'லிட்டர்', patterns: ['லிட்டர்', 'லிட்டர்ஸ்', 'litre', 'litres', 'liter', 'liters', 'l'] },
+      { unit: 'பேக்', patterns: ['பேக்', 'பாக்கெட்', 'pack', 'packs', 'packet', 'packets', 'bag', 'bags'] },
+      { unit: 'பீஸ்', patterns: ['பீஸ்', 'எண்ணம்', 'piece', 'pieces', 'pcs', 'pc', 'nos', 'no'] }
+    ];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistentState();
+      initLoginGate();
+      detectMicEnvironment();
+      initSpeechEngine();
+    });
+
+    function loadPersistentState() {
+      try {
+        const rawCart = localStorage.getItem(ITEMS_KEY);
+        cartItems = rawCart ? JSON.parse(rawCart) : [];
+        if (!Array.isArray(cartItems)) cartItems = [];
+      } catch (e) {
+        cartItems = [];
+      }
+
+      try {
+        const rawHist = localStorage.getItem(HISTORY_KEY);
+        billHistory = rawHist ? JSON.parse(rawHist) : [];
+        if (!Array.isArray(billHistory)) billHistory = [];
+      } catch (e) {
+        billHistory = [];
+      }
+
+      try {
+        const rawCust = JSON.parse(localStorage.getItem(CUST_KEY) || '{}');
+        document.getElementById('custNameInput').value = rawCust.name || '';
+        document.getElementById('custPhoneInput').value = rawCust.phone || '';
+      } catch (e) {}
+    }
+
+    // --- 1. Permanent Single-Time Login Gate ---
+    function initLoginGate() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.shopName && parsed.ownerContact) {
+            currentSession = parsed;
+            showMainApp();
+            return;
+          }
+        }
+      } catch (e) {}
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('appView').classList.add('hidden');
+    }
+
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      const shopName = document.getElementById('shopNameInput').value.trim();
+      const ownerContact = document.getElementById('ownerContactInput').value.trim();
+      const errEl = document.getElementById('loginErrorMsg');
+
+      if (shopName.length < 2 || ownerContact.length < 4) {
+        errEl.textContent = 'சரியான கடை பெயர் மற்றும் ஈமெயில்/போன் உள்ளிடவும்.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      currentSession = {
+        shopName,
+        ownerContact,
+        savedAt: Date.now()
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+      showMainApp();
+      showToast('நிரந்தரமாக உள்நுழைந்தது • Saved!');
+    }
+
+    function logoutSession() {
+      stopVoiceMic(true);
+      localStorage.removeItem(SESSION_KEY);
+      currentSession = null;
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    function showMainApp() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('headerShopName').textContent = currentSession.shopName;
+      document.getElementById('headerOwnerBadge').textContent = currentSession.ownerContact;
+      renderCart();
+    }
+
+    function saveCustomerDraft() {
+      const name = document.getElementById('custNameInput').value.trim();
+      const phone = document.getElementById('custPhoneInput').value.trim();
+      localStorage.setItem(CUST_KEY, JSON.stringify({ name, phone }));
+    }
+
+    // --- 2. Cart Rendering (Strict 4 Separate Lines per Item) ---
+    function computeAmount(qty, unit, rate) {
+      const q = Number(qty) || 0;
+      const r = Number(rate) || 0;
+      if (unit === 'கிராம்') return (q / 1000) * r;
+      return q * r;
+    }
+
+    function saveCartAndRender() {
+      localStorage.setItem(ITEMS_KEY, JSON.stringify(cartItems));
+      renderCart();
+    }
+
+    function renderCart() {
+      const listEl = document.getElementById('billCartList');
+      const totalEl = document.getElementById('summaryGrandTotal');
+      const countEl = document.getElementById('summaryItemCount');
+
+      const grandTotal = cartItems.reduce((sum, item) => sum + item.amount, 0);
+      totalEl.textContent = `₹${grandTotal.toFixed(2)}`;
+      countEl.textContent = String(cartItems.length);
+
+      if (cartItems.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-7 text-center text-slate-500">
+            <p class="text-sm font-bold text-slate-700">பில் கார்ட் காலியாக உள்ளது</p>
+            <p class="text-xs mt-1">கீழே உள்ள MIC பட்டனை அழுத்தி "2 கிலோ அரிசி 60 ரூபாய்" என்று சொல்லவும்</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = cartItems.map((item, idx) => `
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="space-y-1 text-sm">
+              <p class="font-extrabold text-slate-900">
+                <span class="text-teal-700 mr-1">${idx + 1}.</span>
+                பொருள்: ${escapeHtml(item.name)}
+              </p>
+              <p class="font-semibold text-slate-700">
+                அளவு & அலகு: ${item.qty} ${escapeHtml(item.unit)}
+              </p>
+              <p class="font-semibold text-slate-700">
+                ரேட்: ₹${Number(item.rate).toFixed(2)}
+              </p>
+              <p class="font-extrabold text-green-700">
+                அமௌன்ட்: ₹${Number(item.amount).toFixed(2)}
+              </p>
+            </div>
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <button onclick="openEditModal(${item.id})" class="text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-lg">
+                Edit
+              </button>
+              <button onclick="deleteCartItem(${item.id})" class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg">
+                Delete
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function addCartItem(name, qty, unit, rate) {
+      const cleanQty = Math.max(0.01, Number(qty) || 1);
+      const cleanRate = Math.max(0, Number(rate) || 0);
+      const amount = computeAmount(cleanQty, unit, cleanRate);
+      cartItems.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        name: name.trim() || 'பொருள்',
+        qty: cleanQty,
+        unit,
+        rate: cleanRate,
+        amount
+      });
+      saveCartAndRender();
+      showToast(`சேர்க்கப்பட்டது: ${name} (${cleanQty} ${unit})`);
+      speakFeedback(`${name}, ${cleanQty} ${unit}, ${amount.toFixed(0)} ரூபாய்`);
+    }
+
+    function deleteCartItem(id) {
+      cartItems = cartItems.filter(i => i.id !== id);
+      saveCartAndRender();
+      showToast('பொருள் நீக்கப்பட்டது');
+    }
+
+    function clearBillItems() {
+      if (cartItems.length === 0) return;
+      cartItems = [];
+      saveCartAndRender();
+      showToast('பில் அழிக்கப்பட்டது');
+      speakFeedback('பில் அழிக்கப்பட்டது');
+    }
+
+    // --- 3. Voice Control (Tamil + English + Auto) ---
+    function cycleLanguageMode() {
+      langModeIndex = (langModeIndex + 1) % LANG_MODES.length;
+      const mode = LANG_MODES[langModeIndex];
+      document.getElementById('langModeLabel').textContent = LANG_LABELS[mode];
+      if (recognition && mode !== 'auto') recognition.lang = mode;
+      showToast(`மொழி: ${LANG_LABELS[mode]}`);
+    }
+
+    function detectMicEnvironment() {
+      const banner = document.getElementById('micWarningBanner');
+      const textEl = document.getElementById('micWarningText');
+      let isFramed = false;
+      try { isFramed = window.self !== window.top; } catch (e) { isFramed = true; }
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (isFramed) {
+        textEl.textContent = 'In-App Preview-ல் மைக் தடுக்கப்படலாம். சிறந்த பலனுக்கு Chrome / புதிய டேபில் திறக்கவும்.';
+        banner.classList.remove('hidden');
+      } else if (!window.isSecureContext) {
+        textEl.textContent = 'HTTPS/localhost இல்லாமல் மைக் வேலை செய்யாது. புதிய டேபில் திறக்கவும்.';
+        banner.classList.remove('hidden');
+      } else if (!SpeechRec) {
+        textEl.textContent = 'இந்த பிரவுசரில் Voice API இல்லை. கைமுறை (+ கைமுறை) பயன்படுத்தவும்.';
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function openInChromeTab() {
+      try {
+        const win = window.open(window.location.href, '_blank', 'noopener,noreferrer');
+        if (!win) showToast('Menu → Open in Chrome என்பதைத் தட்டவும்.');
+      } catch (e) {
+        showToast('Menu → Open in Chrome என்பதைத் தட்டவும்.');
+      }
+    }
+
+    async function requestMicPermission() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Mic API கிடைக்கவில்லை.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+        document.getElementById('micWarningBanner').classList.add('hidden');
+        showToast('மைக் அனுமதி கிடைத்தது ✓');
+      } catch (e) {
+        document.getElementById('micWarningBanner').classList.remove('hidden');
+        showToast('மைக் அனுமதி மறுக்கப்பட்டது.');
+      }
+    }
+
+    function initSpeechEngine() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+
+      recognition = new SpeechRec();
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        manualStopRequested = false;
+        updateMicVisuals();
+      };
+
+      recognition.onresult = (event) => {
+        let interim = '';
+        let finalText = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalText += t;
+          else interim += t;
+        }
+        document.getElementById('transcriptDisplay').textContent = finalText || interim;
+        if (finalText.trim()) {
+          handleSpokenCommand(finalText.trim());
+        }
+      };
+
+      recognition.onerror = (event) => {
+        isListening = false;
+        updateMicVisuals();
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          document.getElementById('micWarningBanner').classList.remove('hidden');
+          showToast('மைக் அனுமதி மறுக்கப்பட்டது. Chrome-ல் Allow செய்யவும்.');
+        } else if (event.error === 'no-speech') {
+          showToast('பேச்சு கேட்கவில்லை. மீண்டும் தட்டவும்.');
+        } else if (event.error !== 'aborted') {
+          showToast(`Voice error: ${event.error}`);
+        }
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        updateMicVisuals();
+        const handsFree = document.getElementById('handsFreeCheckbox').checked;
+        if (handsFree && !manualStopRequested && currentSession) {
+          setTimeout(() => startVoiceMic(), 350);
+        }
+      };
+    }
+
+    function toggleVoiceMic() {
+      if (isListening) {
+        stopVoiceMic(true);
+      } else {
+        startVoiceMic();
+      }
+    }
+
+    function startVoiceMic() {
+      if (!recognition) initSpeechEngine();
+      if (!recognition) {
+        document.getElementById('micWarningBanner').classList.remove('hidden');
+        showToast('Voice API இல்லை. கைமுறை பயன்படுத்தவும்.');
+        return;
+      }
+
+      manualStopRequested = false;
+      const mode = LANG_MODES[langModeIndex];
+      if (mode === 'auto') {
+        const last = (document.getElementById('transcriptDisplay').textContent || '');
+        recognition.lang = /[a-zA-Z]/.test(last) && !/[\u0B80-\u0BFF]/.test(last) ? 'en-IN' : 'ta-IN';
+      } else {
+        recognition.lang = mode;
+      }
+
+      try {
+        recognition.start();
+      } catch (e) {
+        try { recognition.stop(); } catch (_) {}
+        isListening = false;
+        updateMicVisuals();
+      }
+    }
+
+    function stopVoiceMic(manual) {
+      manualStopRequested = Boolean(manual);
+      if (recognition && isListening) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      isListening = false;
+      updateMicVisuals();
+    }
+
+    function updateMicVisuals() {
+      const btn = document.getElementById('micButton');
+      const label = document.getElementById('micBtnLabel');
+      const status = document.getElementById('voiceStatusLine');
+      if (isListening) {
+        btn.classList.remove('mic-idle');
+        btn.classList.add('mic-listening');
+        label.textContent = 'STOP';
+        status.textContent = 'கேட்கிறேன்... பேசுங்கள்';
+      } else {
+        btn.classList.add('mic-idle');
+        btn.classList.remove('mic-listening');
+        label.textContent = 'MIC';
+        status.textContent = 'Voice Ready • தமிழ் / English';
+      }
+    }
+
+    function handleSpokenCommand(raw) {
+      const lower = raw.toLowerCase().trim();
+
+      // Voice Commands
+      if (lower.includes('டோட்டல்') || lower === 'total' || lower.includes('மொத்தம்')) {
+        speakGrandTotal();
+        return;
+      }
+      if (lower.includes('கடைசி நீக்கு') || lower.includes('undo') || lower.includes('delete last')) {
+        if (cartItems.length > 0) {
+          const pop = cartItems.pop();
+          saveCartAndRender();
+          showToast(`நீக்கப்பட்டது: ${pop.name}`);
+        }
+        return;
+      }
+      if (lower.includes('பில் அழி') || lower === 'clear' || lower.includes('clear bill')) {
+        clearBillItems();
+        return;
+      }
+      if (lower.includes('பிடிஎஃப் அனுப்பு') || lower.includes('pdf அனுப்பு') || lower.includes('share pdf')) {
+        sendPdfAndWhatsApp();
+        return;
+      }
+
+      const custMatch = lower.match(/(?:வாடிக்கையாளர்|customer)\s+(.+)/i);
+      if (custMatch && custMatch[1]) {
+        const name = custMatch[1].trim();
+        document.getElementById('custNameInput').value = name;
+        saveCustomerDraft();
+        showToast(`வாடிக்கையாளர்: ${name}`);
+        return;
+      }
+
+      const phoneMatch = lower.match(/(?:நம்பர்|number|mobile|phone)\s+([0-9\s-]{8,15})/i);
+      if (phoneMatch && phoneMatch[1]) {
+        const digits = phoneMatch[1].replace(/\D/g, '').slice(-10);
+        if (digits.length >= 10) {
+          document.getElementById('custPhoneInput').value = digits;
+          saveCustomerDraft();
+          showToast(`மொபைல்: ${digits}`);
+          return;
+        }
+      }
+
+      // Item Parsing: e.g. "2 கிலோ அரிசி 60 ரூபாய்"
+      let working = lower;
+      Object.keys(TAMIL_NUMBERS).forEach(k => {
+        working = working.replace(new RegExp(`(^|\\s)${k}(\\s|$)`, 'gi'), `$1${TAMIL_NUMBERS[k]}$2`);
+      });
+      working = working.replace(/(ரூபாய்|ரூபா|ரூ|rupees|rupee|rs\.?|₹)/gi, ' ');
+
+      let detectedUnit = 'பீஸ்';
+      for (const def of UNIT_ALIASES) {
+        const matched = def.patterns.find(p => new RegExp(`(^|\\s|\\d)${p}(\\s|$)`, 'i').test(working));
+        if (matched) {
+          detectedUnit = def.unit;
+          working = working.replace(new RegExp(matched, 'gi'), ' ');
+          break;
+        }
+      }
+
+      const nums = working.match(/\d+(\.\d+)?/g);
+      if (!nums || nums.length === 0) {
+        showToast('பொருள்/ரேட் புரியவில்லை. எ.கா: "2 கிலோ அரிசி 60 ரூபாய்"');
+        return;
+      }
+
+      const qty = nums.length >= 2 ? parseFloat(nums[0]) : 1;
+      const rate = parseFloat(nums[nums.length - 1]);
+      let itemName = working.replace(/\d+(\.\d+)?/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!itemName) itemName = 'பொருள்';
+      itemName = itemName.charAt(0).toUpperCase() + itemName.slice(1);
+
+      addCartItem(itemName, qty, detectedUnit, rate);
+    }
+
+    function speakGrandTotal() {
+      const total = cartItems.reduce((s, i) => s + i.amount, 0);
+      showToast(`டோட்டல் ரேட்: ₹${total.toFixed(2)}`);
+      speakFeedback(`மொத்தத் தொகை ${total.toFixed(0)} ரூபாய்`);
+    }
+
+    function speakFeedback(msg) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(msg);
+        u.lang = LANG_MODES[langModeIndex] === 'en-IN' ? 'en-IN' : 'ta-IN';
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    // --- 4. Single-Button PDF + Direct WhatsApp Send ---
+    function sendPdfAndWhatsApp() {
+      if (cartItems.length === 0) {
+        showToast('பில் கார்ட் காலியாக உள்ளது!');
+        return;
+      }
+
+      const rawPhone = (document.getElementById('custPhoneInput').value || '').replace(/\D/g, '');
+      const mobile10 = rawPhone.length > 10 ? rawPhone.slice(-10) : rawPhone;
+      if (mobile10.length !== 10) {
+        document.getElementById('custPhoneInput').focus();
+        showToast('10-இலக்க வாடிக்கையாளர் மொபைல் நம்பரை உள்ளிடவும்!');
+        return;
+      }
+
+      const custName = document.getElementById('custNameInput').value.trim();
+      const grandTotal = cartItems.reduce((s, i) => s + i.amount, 0);
+      const nowStr = new Date().toLocaleString('en-IN');
+
+      // Save to history
+      billHistory.unshift({
+        id: Date.now(),
+        date: nowStr,
+        customer: custName || mobile10,
+        phone: mobile10,
+        total: grandTotal,
+        items: [...cartItems]
+      });
+      if (billHistory.length > 40) billHistory.pop();
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(billHistory));
+
+      // Populate printable PDF sheet
+      document.getElementById('printShop').textContent = currentSession?.shopName || 'எனது கடை';
+      document.getElementById('printOwner').textContent = currentSession?.ownerContact || '';
+      document.getElementById('printMeta').textContent = `Date: ${nowStr}`;
+      document.getElementById('printCustomerLine').textContent =
+        `வாடிக்கையாளர்: ${custName || '-'} | மொபைல்: +91 ${mobile10}`;
+      document.getElementById('printRows').innerHTML = cartItems.map((it, i) => `
+        <div style="border-bottom:1px dashed #cbd5e1; padding:6px 0;">
+          <div><strong>${i + 1}. பொருள்: ${escapeHtml(it.name)}</strong></div>
+          <div>அளவு & அலகு: ${it.qty} ${escapeHtml(it.unit)}</div>
+          <div>ரேட்: ₹${Number(it.rate).toFixed(2)}</div>
+          <div><strong>அமௌன்ட்: ₹${Number(it.amount).toFixed(2)}</strong></div>
+        </div>
+      `).join('');
+      document.getElementById('printGrandTotal').textContent = `₹${grandTotal.toFixed(2)}`;
+
+      // Format WhatsApp message
+      let text = `*${currentSession?.shopName || 'குரல் பில்'}*\n`;
+      text += `தேதி: ${nowStr}\n`;
+      if (custName) text += `வாடிக்கையாளர்: ${custName}\n`;
+      text += `----------------------\n`;
+      cartItems.forEach((it, i) => {
+        text += `${i + 1}. பொருள்: ${it.name}\n`;
+        text += `   அளவு & அலகு: ${it.qty} ${it.unit}\n`;
+        text += `   ரேட்: ₹${Number(it.rate).toFixed(2)}\n`;
+        text += `   அமௌன்ட்: ₹${Number(it.amount).toFixed(2)}\n\n`;
+      });
+      text += `----------------------\n`;
+      text += `*டோட்டல் ரேட்: ₹${grandTotal.toFixed(2)}*\n`;
+      text += `நன்றி! மீண்டும் வருக!`;
+
+      const waUrl = `https://wa.me/91${mobile10}?text=${encodeURIComponent(text)}`;
+      showToast(`PDF தயார் • +91${mobile10} WhatsApp திறக்கிறது...`);
+
+      try {
+        window.print();
+      } catch (e) {}
+
+      setTimeout(() => {
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      }, 450);
+    }
+
+    // --- Manual Modal & History ---
+    function openManualModal() {
+      document.getElementById('editItemId').value = '';
+      document.getElementById('manualModalTitle').textContent = 'பொருள் சேர் (Add Item)';
+      document.getElementById('mItemName').value = '';
+      document.getElementById('mItemQty').value = '1';
+      document.getElementById('mItemUnit').value = 'கிலோ';
+      document.getElementById('mItemRate').value = '';
+      document.getElementById('manualModal').classList.remove('hidden');
+      document.getElementById('manualModal').classList.add('flex');
+    }
+
+    function openEditModal(id) {
+      const found = cartItems.find(i => i.id === id);
+      if (!found) return;
+      document.getElementById('editItemId').value = String(found.id);
+      document.getElementById('manualModalTitle').textContent = 'பொருள் மாற்று (Edit Item)';
+      document.getElementById('mItemName').value = found.name;
+      document.getElementById('mItemQty').value = String(found.qty);
+      document.getElementById('mItemUnit').value = found.unit;
+      document.getElementById('mItemRate').value = String(found.rate);
+      document.getElementById('manualModal').classList.remove('hidden');
+      document.getElementById('manualModal').classList.add('flex');
+    }
+
+    function closeManualModal() {
+      document.getElementById('manualModal').classList.add('hidden');
+      document.getElementById('manualModal').classList.remove('flex');
+    }
+
+    function saveManualItem() {
+      const editId = document.getElementById('editItemId').value;
+      const name = document.getElementById('mItemName').value.trim();
+      const qty = parseFloat(document.getElementById('mItemQty').value);
+      const unit = document.getElementById('mItemUnit').value;
+      const rate = parseFloat(document.getElementById('mItemRate').value);
+
+      if (!name || isNaN(qty) || qty <= 0 || isNaN(rate) || rate < 0) {
+        showToast('சரியான பெயர், அளவு, ரேட் உள்ளிடவும்.');
+        return;
+      }
+
+      if (editId) {
+        const target = cartItems.find(i => String(i.id) === editId);
+        if (target) {
+          target.name = name;
+          target.qty = qty;
+          target.unit = unit;
+          target.rate = rate;
+          target.amount = computeAmount(qty, unit, rate);
+          saveCartAndRender();
+          showToast('பொருள் புதுப்பிக்கப்பட்டது ✓');
+        }
+      } else {
+        addCartItem(name, qty, unit, rate);
+      }
+      closeManualModal();
+    }
+
+    function openHistoryModal() {
+      const list = document.getElementById('historyList');
+      if (billHistory.length === 0) {
+        list.innerHTML = '<p class="text-sm text-center text-slate-400 py-8">பழைய பில்கள் எதுவும் இல்லை</p>';
+      } else {
+        list.innerHTML = billHistory.map(h => `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-bold text-slate-900">${escapeHtml(h.customer)}</p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(h.date)} • ${h.items.length} items</p>
+            </div>
+            <span class="text-sm font-extrabold text-teal-800">₹${Number(h.total).toFixed(2)}</span>
+          </div>
+        `).join('');
+      }
+      document.getElementById('historyModal').classList.remove('hidden');
+      document.getElementById('historyModal').classList.add('flex');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyModal').classList.add('hidden');
+      document.getElementById('historyModal').classList.remove('flex');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+  </script>
+</body>
+</html>
