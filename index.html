@@ -546,7 +546,8 @@
     function addCartItem(name, qty, unit, rate) {
       const cleanQty = Math.max(0.01, Number(qty) || 1);
       const cleanRate = Math.max(0, Number(rate) || 0);
-      const amount = computeAmount(cleanQty, unit, cleanRate);
+       const amount = cleanRate;
+      
       cartItems.push({
         id: Date.now() + Math.floor(Math.random() * 1000),
         name: name.trim() || 'பொருள்',
