@@ -23,7 +23,7 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 108px;
+      padding-bottom: 112px;
     }
     .topbar {
       background: var(--green);
@@ -284,7 +284,7 @@
 
   <script>
     let boughtItems = [];
-    let givenAmount = 0; // கடைசியா வாய்ஸ்ல "கொடுத்தது" சொன்னா மட்டும்தான் மாறும்
+    let givenAmount = 0;
     let handsFree = false;
     let listening = false;
     let rec = null;
@@ -310,7 +310,6 @@
       return boughtItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
     }
 
-    // "சர்க்கரை 100 g 10" மாதிரி வந்தா கடைசி/முக்கிய தொகையை எடுக்கிறது
     function extractPrice(text) {
       const cleaned = text.replace(/(\d+(?:\.\d+)?)\s*(?:g|gm|gms|grams?|kg|ml|l|litre|litres|பீஸ்|pcs|piece|pieces)\b/gi, " ");
       const matches = cleaned.match(/(\d+(?:\.\d+)?)/g);
@@ -322,7 +321,7 @@
     function renderCart() {
       const box = document.getElementById("cartContainer");
       const bought = getBoughtTotal();
-      const balance = givenAmount - bought; // கொடுத்தது - வாங்கியது
+      const balance = givenAmount - bought;
 
       if (!boughtItems.length) {
         box.className = "cart-empty";
@@ -404,7 +403,6 @@
       const num = extractPrice(clean);
       if (!Number.isFinite(num) || num <= 0) return;
 
-      // கடைசியா வாய்ஸ்ல "கொடுத்தது" சொன்னா கொடுத்தது மாறும்; மீதி = கொடுத்தது - வாங்கியது
       if (fromVoice && (lower.includes("கொடுத்தது") || lower.includes("given") || lower.includes("தந்தாங்க"))) {
         givenAmount = num;
         renderCart();
@@ -476,4 +474,26 @@
       document.getElementById("settingsSheet").classList.remove("open");
     });
     document.getElementById("langToggle").addEventListener("click", () => {
-      voiceLangEl.value = voiceLangEl.value === "ta-IN" ? 
+      voiceLangEl.value = voiceLangEl.value === "ta-IN" ? "en-IN" : "ta-IN";
+      document.getElementById("langToggle").textContent = voiceLangEl.value === "ta-IN" ? "தமிழ்" : "English";
+    });
+    document.getElementById("openChromeBtn").addEventListener("click", () => window.open(location.href, "_blank"));
+    document.getElementById("askMicBtn").addEventListener("click", () => {
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(() => { micWarn.classList.remove("show"); startMic(); }).catch(() => micWarn.classList.add("show"));
+      }
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      boughtItems = []; givenAmount = 0; custNameEl.value = ""; custPhoneEl.value = ""; renderCart();
+    });
+
+    const savedName = localStorage.getItem("kb_free_store") || "உங்கள் கடை";
+    const savedPhone = localStorage.getItem("kb_free_phone") || "மொபைல்";
+    storeNameEl.textContent = savedName;
+    storePhoneEl.textContent = savedPhone;
+    document.getElementById("editStoreName").value = savedName === "உங்கள் கடை" ? "" : savedName;
+    document.getElementById("editStorePhone").value = savedPhone === "மொபைல்" ? "" : savedPhone;
+    renderCart();
+  </script>
+</body>
+</html>
