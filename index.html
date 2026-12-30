@@ -228,7 +228,7 @@
     <section class="card transcript-box">
       <div>
         <small>கேட்ட குரல் / TRANSCRIPT</small>
-        <strong id="transcriptText">எ.கா: "2 கிலோ அரிசி 60" • "கொடுத்தது 500"</strong>
+        <strong id="transcriptText">எ.கா: "பால் 24" • "சர்க்கரை 100 g 10" • "கொடுத்தது 50"</strong>
       </div>
       <button class="edit-btn" id="editTranscriptBtn" type="button">+ Edit</button>
     </section>
@@ -240,14 +240,14 @@
       </div>
       <div id="cartContainer" class="cart-empty">
         <strong>பில் கார்ட் காலியாக உள்ளது</strong>
-        கீழே உள்ள MIC பட்டனை அழுத்தி "2 கிலோ அரிசி 60" என்று சொல்லவும்
+        கீழே உள்ள MIC பட்டனை அழுத்தி "பால் 24", "சர்க்கரை 100 g 10" என்று சொல்லவும்
       </div>
     </section>
 
     <section class="card">
       <div class="total-row">
         <div>
-          <small>டோட்டல் ரேட் / Grand Total</small>
+          <small>வாங்கியது மொத்தம் / Grand Total</small>
           <strong id="grandTotal">₹0.00</strong>
           <small id="totalItems">மொத்தப் பொருள்கள் (Total Items): 0</small>
         </div>
@@ -264,7 +264,7 @@
           <input id="mItem" type="text" placeholder="பொருள்" />
           <input id="mAmt" type="number" step="0.01" placeholder="தொகை" />
           <select id="mType" style="width:auto;">
-            <option value="received">வாங்கியது</option>
+            <option value="bought">வாங்கியது</option>
             <option value="given">கொடுத்தது</option>
           </select>
           <button class="btn-add" id="mAddBtn" type="button">சேர்</button>
@@ -283,8 +283,8 @@
   </footer>
 
   <script>
-    let cart = [];
-    let givenAmount = 0; // வாய்ஸ்ல "கொடுத்தது" சொன்னா மட்டும்தான் மாறும்
+    let boughtItems = [];
+    let givenAmount = 0; // கடைசியா வாய்ஸ்ல "கொடுத்தது" சொன்னா மட்டும்தான் மாறும்
     let handsFree = false;
     let listening = false;
     let rec = null;
@@ -306,36 +306,45 @@
       window.speechSynthesis.speak(u);
     }
 
-    function getReceivedTotal() {
-      return cart.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    function getBoughtTotal() {
+      return boughtItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    }
+
+    // "சர்க்கரை 100 g 10" மாதிரி வந்தா கடைசி/முக்கிய தொகையை எடுக்கிறது
+    function extractPrice(text) {
+      const cleaned = text.replace(/(\d+(?:\.\d+)?)\s*(?:g|gm|gms|grams?|kg|ml|l|litre|litres|பீஸ்|pcs|piece|pieces)\b/gi, " ");
+      const matches = cleaned.match(/(\d+(?:\.\d+)?)/g);
+      if (matches && matches.length) return Number(matches[matches.length - 1]);
+      const fallback = text.match(/(\d+(?:\.\d+)?)/g);
+      return fallback ? Number(fallback[fallback.length - 1]) : NaN;
     }
 
     function renderCart() {
       const box = document.getElementById("cartContainer");
-      const receivedTotal = getReceivedTotal();
-      const balance = receivedTotal - givenAmount;
+      const bought = getBoughtTotal();
+      const balance = givenAmount - bought; // கொடுத்தது - வாங்கியது
 
-      if (!cart.length) {
+      if (!boughtItems.length) {
         box.className = "cart-empty";
-        box.innerHTML = '<strong>பில் கார்ட் காலியாக உள்ளது</strong>கீழே உள்ள MIC பட்டனை அழுத்தி "2 கிலோ அரிசி 60" என்று சொல்லவும்';
+        box.innerHTML = '<strong>பில் கார்ட் காலியாக உள்ளது</strong>கீழே உள்ள MIC பட்டனை அழுத்தி "பால் 24", "சர்க்கரை 100 g 10" என்று சொல்லவும்';
       } else {
         box.className = "";
-        box.innerHTML = cart.map(it =>
+        box.innerHTML = boughtItems.map(it =>
           `<div class="cart-item"><span>${it.label}</span><strong>₹${Number(it.amount).toFixed(2)}</strong></div>`
         ).join("");
       }
 
-      document.getElementById("grandTotal").textContent = `₹${receivedTotal.toFixed(2)}`;
-      document.getElementById("totalItems").textContent = `மொத்தப் பொருள்கள் (Total Items): ${cart.length}`;
+      document.getElementById("grandTotal").textContent = `₹${bought.toFixed(2)}`;
+      document.getElementById("totalItems").textContent = `மொத்தப் பொருள்கள் (Total Items): ${boughtItems.length}`;
       document.getElementById("givenSum").textContent = `₹${givenAmount.toFixed(2)}`;
-      document.getElementById("recvSum").textContent = `₹${receivedTotal.toFixed(2)}`;
+      document.getElementById("recvSum").textContent = `₹${bought.toFixed(2)}`;
       document.getElementById("balSum").textContent = `₹${balance.toFixed(2)}`;
     }
 
     function addBoughtItem(label, amount) {
       const num = Number(amount);
       if (!Number.isFinite(num) || num <= 0) return;
-      cart.push({ label: label.trim() || "பொருள்", amount: num });
+      boughtItems.push({ label: label.trim() || "பொருள்", amount: num });
       renderCart();
     }
 
@@ -347,15 +356,15 @@
         return;
       }
       const phone = digits.length === 10 ? "91" + digits : digits;
-      const receivedTotal = getReceivedTotal();
-      const balance = receivedTotal - givenAmount;
+      const bought = getBoughtTotal();
+      const balance = givenAmount - bought;
 
       const lines = [
         `*${storeNameEl.textContent}*`,
         `வாடிக்கையாளர்: ${custNameEl.value || "Customer"}`,
-        ...cart.map(x => `• ${x.label}: ₹${Number(x.amount).toFixed(2)}`),
+        ...boughtItems.map(x => `• ${x.label}: ₹${Number(x.amount).toFixed(2)}`),
         `கொடுத்தது: ₹${givenAmount.toFixed(2)}`,
-        `வாங்கியது: ₹${receivedTotal.toFixed(2)}`,
+        `வாங்கியது: ₹${bought.toFixed(2)}`,
         `மீதி: ₹${balance.toFixed(2)}`
       ];
       const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(lines.join("\n"))}`;
@@ -386,27 +395,26 @@
         return;
       }
       if (lower.includes("clear") || lower.includes("அழி")) {
-        cart = [];
+        boughtItems = [];
         givenAmount = 0;
         renderCart();
         return;
       }
 
-      const m = clean.match(/(\d+(?:\.\d+)?)/);
-      if (!m) return;
-      const num = Number(m[1]);
+      const num = extractPrice(clean);
+      if (!Number.isFinite(num) || num <= 0) return;
 
-      // வாய்ஸ்ல "கொடுத்தது" / "given" சொன்னா மட்டும்தான் கொடுத்தது மாறும்
-      if (fromVoice && (lower.includes("கொடுத்தது") || lower.includes("given") || lower.includes("தந்தேன்"))) {
+      // கடைசியா வாய்ஸ்ல "கொடுத்தது" சொன்னா கொடுத்தது மாறும்; மீதி = கொடுத்தது - வாங்கியது
+      if (fromVoice && (lower.includes("கொடுத்தது") || lower.includes("given") || lower.includes("தந்தாங்க"))) {
         givenAmount = num;
         renderCart();
-        speak(`கொடுத்தது ${num} ரூபாய் என அமைக்கப்பட்டது`);
+        const balance = givenAmount - getBoughtTotal();
+        speak(`கொடுத்தது ${num} ரூபாய், மீதி ${balance} ரூபாய்`);
         return;
       }
 
-      // மத்த எல்லாப் பொருள் + ரேட்டும் வாங்கியதுல கூட்டிக்கிட்டே போகும்
       addBoughtItem(clean, num);
-      speak(`${num} ரூபாய் வாங்கியது பட்டியலில் சேர்க்கப்பட்டது`);
+      speak(`வாங்கியது மொத்தம் ${getBoughtTotal()} ரூபாய்`);
     }
 
     function startMic() {
@@ -446,9 +454,11 @@
       document.getElementById("mItem").value = "";
       document.getElementById("mAmt").value = "";
     });
-    document.getElementById("clearCartBtn").addEventListener("click", () => { cart = []; givenAmount = 0; renderCart(); });
+    document.getElementById("clearCartBtn").addEventListener("click", () => { boughtItems = []; givenAmount = 0; renderCart(); });
     document.getElementById("speakTotalBtn").addEventListener("click", () => {
-      speak(`வாங்கியது ${getReceivedTotal()} ரூபாய், கொடுத்தது ${givenAmount} ரூபாய்`);
+      const bought = getBoughtTotal();
+      const balance = givenAmount - bought;
+      speak(`கொடுத்தது ${givenAmount} ரூபாய், வாங்கியது ${bought} ரூபாய், மீதி ${balance} ரூபாய்`);
     });
     document.getElementById("sharePdfBtn").addEventListener("click", sharePdfDirect);
     document.getElementById("editTranscriptBtn").addEventListener("click", () => {
@@ -466,14 +476,4 @@
       document.getElementById("settingsSheet").classList.remove("open");
     });
     document.getElementById("langToggle").addEventListener("click", () => {
-      voiceLangEl.value = voiceLangEl.value === "ta-IN" ? "en-IN" : "ta-IN";
-      document.getElementById("langToggle").textContent = voiceLangEl.value === "ta-IN" ? "தமிழ்" : "English";
-    });
-    document.getElementById("openChromeBtn").addEventListener("click", () => window.open(location.href, "_blank"));
-    document.getElementById("askMicBtn").addEventListener("click", () => {
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        navigator.mediaDevices.getUserMedia({ audio: true }).then(() => { micWarn.classList.remove("show"); startMic(); }).catch(() => micWarn.classList.add("show"));
-      }
-    });
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      cart 
+      voiceLangEl.value = voiceLangEl.value === "ta-IN" ? 
