@@ -228,7 +228,7 @@
     <section class="card transcript-box">
       <div>
         <small>கேட்ட குரல் / TRANSCRIPT</small>
-        <strong id="transcriptText">எ.கா: "2 கிலோ அரிசி 60 ரூபாய்" • "3 பீஸ் சோ...</strong>
+        <strong id="transcriptText">எ.கா: "2 கிலோ அரிசி 60" • "கொடுத்தது 500"</strong>
       </div>
       <button class="edit-btn" id="editTranscriptBtn" type="button">+ Edit</button>
     </section>
@@ -240,7 +240,7 @@
       </div>
       <div id="cartContainer" class="cart-empty">
         <strong>பில் கார்ட் காலியாக உள்ளது</strong>
-        கீழே உள்ள MIC பட்டனை அழுத்தி "2 கிலோ அரிசி 60 ரூபாய்" என்று சொல்லவும்
+        கீழே உள்ள MIC பட்டனை அழுத்தி "2 கிலோ அரிசி 60" என்று சொல்லவும்
       </div>
     </section>
 
@@ -254,9 +254,9 @@
         <button class="speak-btn" id="speakTotalBtn" type="button">🔊<span>சொல்லு</span></button>
       </div>
       <div class="ledger-mini">
-        <div>கொடுத்தது: <strong id="givenSum">₹0</strong></div>
-        <div>வாங்கியது: <strong id="recvSum">₹0</strong></div>
-        <div>மீதி: <strong id="balSum">₹0</strong></div>
+        <div>கொடுத்தது: <strong id="givenSum">₹0.00</strong></div>
+        <div>வாங்கியது: <strong id="recvSum">₹0.00</strong></div>
+        <div>மீதி: <strong id="balSum">₹0.00</strong></div>
       </div>
 
       <div class="manual-panel" id="manualPanel">
@@ -264,8 +264,8 @@
           <input id="mItem" type="text" placeholder="பொருள்" />
           <input id="mAmt" type="number" step="0.01" placeholder="தொகை" />
           <select id="mType" style="width:auto;">
-            <option value="given">கொடுத்தது</option>
             <option value="received">வாங்கியது</option>
+            <option value="given">கொடுத்தது</option>
           </select>
           <button class="btn-add" id="mAddBtn" type="button">சேர்</button>
         </div>
@@ -283,7 +283,8 @@
   </footer>
 
   <script>
-    let cart = JSON.parse(localStorage.getItem("kb_free_cart") || "[]");
+    let cart = [];
+    let givenAmount = 0; // வாய்ஸ்ல "கொடுத்தது" சொன்னா மட்டும்தான் மாறும்
     let handsFree = false;
     let listening = false;
     let rec = null;
@@ -305,35 +306,36 @@
       window.speechSynthesis.speak(u);
     }
 
+    function getReceivedTotal() {
+      return cart.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    }
+
     function renderCart() {
       const box = document.getElementById("cartContainer");
-      let total = 0, given = 0, recv = 0;
-      for (const item of cart) {
-        const amt = Number(item.amount) || 0;
-        total += amt;
-        if (item.type === "received") recv += amt; else given += amt;
-      }
+      const receivedTotal = getReceivedTotal();
+      const balance = receivedTotal - givenAmount;
+
       if (!cart.length) {
         box.className = "cart-empty";
-        box.innerHTML = '<strong>பில் கார்ட் காலியாக உள்ளது</strong>கீழே உள்ள MIC பட்டனை அழுத்தி "2 கிலோ அரிசி 60 ரூபாய்" என்று சொல்லவும்';
+        box.innerHTML = '<strong>பில் கார்ட் காலியாக உள்ளது</strong>கீழே உள்ள MIC பட்டனை அழுத்தி "2 கிலோ அரிசி 60" என்று சொல்லவும்';
       } else {
         box.className = "";
         box.innerHTML = cart.map(it =>
-          `<div class="cart-item"><span>${it.label} <small>(${it.type === "received" ? "வாங்கியது" : "கொடுத்தது"})</small></span><strong>₹${Number(it.amount).toFixed(2)}</strong></div>`
+          `<div class="cart-item"><span>${it.label}</span><strong>₹${Number(it.amount).toFixed(2)}</strong></div>`
         ).join("");
       }
-      document.getElementById("grandTotal").textContent = `₹${total.toFixed(2)}`;
+
+      document.getElementById("grandTotal").textContent = `₹${receivedTotal.toFixed(2)}`;
       document.getElementById("totalItems").textContent = `மொத்தப் பொருள்கள் (Total Items): ${cart.length}`;
-      document.getElementById("givenSum").textContent = `₹${given}`;
-      document.getElementById("recvSum").textContent = `₹${recv}`;
-      document.getElementById("balSum").textContent = `₹${given - recv}`;
-      localStorage.setItem("kb_free_cart", JSON.stringify(cart));
+      document.getElementById("givenSum").textContent = `₹${givenAmount.toFixed(2)}`;
+      document.getElementById("recvSum").textContent = `₹${receivedTotal.toFixed(2)}`;
+      document.getElementById("balSum").textContent = `₹${balance.toFixed(2)}`;
     }
 
-    function addItem(label, amount, type = "given") {
+    function addBoughtItem(label, amount) {
       const num = Number(amount);
       if (!Number.isFinite(num) || num <= 0) return;
-      cart.push({ label: label.trim() || "பொருள்", amount: num, type });
+      cart.push({ label: label.trim() || "பொருள்", amount: num });
       renderCart();
     }
 
@@ -345,12 +347,16 @@
         return;
       }
       const phone = digits.length === 10 ? "91" + digits : digits;
-      const total = cart.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const receivedTotal = getReceivedTotal();
+      const balance = receivedTotal - givenAmount;
+
       const lines = [
         `*${storeNameEl.textContent}*`,
         `வாடிக்கையாளர்: ${custNameEl.value || "Customer"}`,
-        ...cart.map(x => `• ${x.label}: ₹${x.amount}`),
-        `Grand Total: ₹${total.toFixed(2)}`
+        ...cart.map(x => `• ${x.label}: ₹${Number(x.amount).toFixed(2)}`),
+        `கொடுத்தது: ₹${givenAmount.toFixed(2)}`,
+        `வாங்கியது: ₹${receivedTotal.toFixed(2)}`,
+        `மீதி: ₹${balance.toFixed(2)}`
       ];
       const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(lines.join("\n"))}`;
 
@@ -366,7 +372,7 @@
       }, 1500);
     }
 
-    function handleTranscript(text) {
+    function handleTranscript(text, fromVoice = true) {
       const clean = text.trim();
       const lower = clean.toLowerCase();
       transcriptEl.textContent = clean;
@@ -380,14 +386,27 @@
         return;
       }
       if (lower.includes("clear") || lower.includes("அழி")) {
-        cart = []; renderCart(); return;
+        cart = [];
+        givenAmount = 0;
+        renderCart();
+        return;
       }
+
       const m = clean.match(/(\d+(?:\.\d+)?)/);
-      if (m) {
-        const type = (lower.includes("வாங்கியது") || lower.includes("received")) ? "received" : "given";
-        addItem(clean, Number(m[1]), type);
-        speak(`${m[1]} ரூபாய் சேர்க்கப்பட்டது`);
+      if (!m) return;
+      const num = Number(m[1]);
+
+      // வாய்ஸ்ல "கொடுத்தது" / "given" சொன்னா மட்டும்தான் கொடுத்தது மாறும்
+      if (fromVoice && (lower.includes("கொடுத்தது") || lower.includes("given") || lower.includes("தந்தேன்"))) {
+        givenAmount = num;
+        renderCart();
+        speak(`கொடுத்தது ${num} ரூபாய் என அமைக்கப்பட்டது`);
+        return;
       }
+
+      // மத்த எல்லாப் பொருள் + ரேட்டும் வாங்கியதுல கூட்டிக்கிட்டே போகும்
+      addBoughtItem(clean, num);
+      speak(`${num} ரூபாய் வாங்கியது பட்டியலில் சேர்க்கப்பட்டது`);
     }
 
     function startMic() {
@@ -398,7 +417,7 @@
       rec.continuous = handsFree;
       listening = true;
       micBtn.classList.add("listening");
-      rec.onresult = (e) => handleTranscript(e.results[e.results.length - 1][0].transcript);
+      rec.onresult = (e) => handleTranscript(e.results[e.results.length - 1][0].transcript, true);
       rec.onerror = () => { micWarn.classList.add("show"); listening = false; micBtn.classList.remove("listening"); };
       rec.onend = () => {
         if (handsFree && listening) { try { rec.start(); } catch (_) {} }
@@ -414,18 +433,27 @@
     document.getElementById("handsFree").addEventListener("change", (e) => { handsFree = e.target.checked; });
     document.getElementById("manualToggle").addEventListener("click", () => document.getElementById("manualPanel").classList.toggle("open"));
     document.getElementById("mAddBtn").addEventListener("click", () => {
-      addItem(document.getElementById("mItem").value, document.getElementById("mAmt").value, document.getElementById("mType").value);
-      document.getElementById("mItem").value = ""; document.getElementById("mAmt").value = "";
+      const item = document.getElementById("mItem").value;
+      const amt = Number(document.getElementById("mAmt").value);
+      const type = document.getElementById("mType").value;
+      if (!Number.isFinite(amt) || amt <= 0) return;
+      if (type === "given") {
+        givenAmount = amt;
+        renderCart();
+      } else {
+        addBoughtItem(item, amt);
+      }
+      document.getElementById("mItem").value = "";
+      document.getElementById("mAmt").value = "";
     });
-    document.getElementById("clearCartBtn").addEventListener("click", () => { cart = []; renderCart(); });
+    document.getElementById("clearCartBtn").addEventListener("click", () => { cart = []; givenAmount = 0; renderCart(); });
     document.getElementById("speakTotalBtn").addEventListener("click", () => {
-      const total = cart.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      speak(`மொத்தத் தொகை ${total} ரூபாய்`);
+      speak(`வாங்கியது ${getReceivedTotal()} ரூபாய், கொடுத்தது ${givenAmount} ரூபாய்`);
     });
     document.getElementById("sharePdfBtn").addEventListener("click", sharePdfDirect);
     document.getElementById("editTranscriptBtn").addEventListener("click", () => {
       const next = prompt("குரல் உரையைத் திருத்துக:", transcriptEl.textContent);
-      if (next) handleTranscript(next);
+      if (next) handleTranscript(next, false);
     });
     document.getElementById("settingsToggle").addEventListener("click", () => document.getElementById("settingsSheet").classList.toggle("open"));
     document.getElementById("saveStoreBtn").addEventListener("click", () => {
@@ -448,16 +476,4 @@
       }
     });
     document.getElementById("resetBtn").addEventListener("click", () => {
-      cart = []; custNameEl.value = ""; custPhoneEl.value = ""; renderCart();
-    });
-
-    const savedName = localStorage.getItem("kb_free_store") || "உங்கள் கடை";
-    const savedPhone = localStorage.getItem("kb_free_phone") || "மொபைல்";
-    storeNameEl.textContent = savedName;
-    storePhoneEl.textContent = savedPhone;
-    document.getElementById("editStoreName").value = savedName === "உங்கள் கடை" ? "" : savedName;
-    document.getElementById("editStorePhone").value = savedPhone === "மொபைல்" ? "" : savedPhone;
-    renderCart();
-  </script>
-</body>
-</html>
+      cart 
