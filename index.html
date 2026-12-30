@@ -311,11 +311,22 @@
     }
 
     function extractPrice(text) {
-      const cleaned = text.replace(/(\d+(?:\.\d+)?)\s*(?:g|gm|gms|grams?|kg|ml|l|litre|litres|பீஸ்|pcs|piece|pieces)\b/gi, " ");
-      const matches = cleaned.match(/(\d+(?:\.\d+)?)/g);
-      if (matches && matches.length) return Number(matches[matches.length - 1]);
-      const fallback = text.match(/(\d+(?:\.\d+)?)/g);
-      return fallback ? Number(fallback[fallback.length - 1]) : NaN;
+      const priceMatches = [...text.matchAll(/(\d+(?:\.\d+)?)\s*(?:ரூபாய்|ரூபா|₹|rs\.?|inr)\b/gi)];
+  if (priceMatches.length) {
+    return Number(priceMatches[priceMatches.length - 1][1]);
+  }
+
+  const cleaned = text.replace(
+    /(\d+(?:\.\d+)?)\s*(?:கிராம்|கிராம்கள்|கிலோ|மில்லி|லிட்டர்|பீஸ்|பாக்கெட்|g|gm|gms|grams?|kg|ml|l|litre|litres|pcs|piece|pieces)\b/gi,
+    " "
+  );
+  const nums = cleaned.match(/(\d+(?:\.\d+)?)/g);
+  if (nums && nums.length) {
+    return Number(nums[nums.length - 1]);
+  }
+
+  const fallback = text.match(/(\d+(?:\.\d+)?)/g);
+  return fallback ? Number(fallback[fallback.length - 1]) : NaN;
     }
 
     function renderCart() {
