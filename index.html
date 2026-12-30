@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>குரல் பில் (KuralBill)</title>
+  <title>குரல் பில்</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
@@ -46,6 +46,17 @@
     }
     .store-meta small { display: block; font-size: 11px; opacity: 0.92; }
     .top-actions { display: flex; align-items: center; gap: 6px; }
+    .lang-select {
+      border: 1px solid rgba(255,255,255,0.4);
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-select option { color: #0f172a; background: #fff; }
     .pill-btn {
       border: 1px solid rgba(255,255,255,0.35);
       background: rgba(255,255,255,0.14);
@@ -184,72 +195,79 @@
 <body>
   <header class="topbar">
     <div class="store-meta">
-      <div><strong id="storeName">உங்கள் கடை</strong> <span class="phone-pill" id="storePhone">மொபைல்</span></div>
-      <small id="voiceStatus">Voice Ready • தமிழ் / English</small>
+      <div><strong id="storeName">உங்கள் கடை</strong> <span class="phone-pill" id="storePhone">கைபேசி</span></div>
+      <small id="voiceStatus">குரல் தயார் • பல மொழிகள்</small>
     </div>
     <div class="top-actions">
-      <button class="pill-btn" id="langToggle" type="button">தமிழ்</button>
+      <select class="lang-select" id="quickLang" aria-label="மொழி">
+        <option value="ta-IN">தமிழ்</option>
+        <option value="en-IN">ஆங்கிலம்</option>
+        <option value="hi-IN">இந்தி</option>
+        <option value="te-IN">தெலுங்கு</option>
+        <option value="kn-IN">கன்னடம்</option>
+        <option value="ml-IN">மலையாளம்</option>
+      </select>
       <button class="pill-btn" id="settingsToggle" type="button">⚙️</button>
-      <button class="logout-btn" id="resetBtn" type="button">Logout / மாற்று</button>
+      <button class="logout-btn" id="resetBtn" type="button">வெளியேறு</button>
     </div>
   </header>
 
   <main class="wrap">
     <section class="card warn-card" id="micWarn">
-      <p class="warn-title">மைக் அனுமதி தடுக்கப்பட்டுள்ளது அல்லது In-App Preview-ல் உள்ளது.</p>
-      <button class="btn-dark" id="openChromeBtn" type="button">புதிய டேபில் திற (Open in Chrome)</button>
+      <p class="warn-title">மைக் அனுமதி தடுக்கப்பட்டுள்ளது அல்லது செயலிக்குள் உள்ள உலாவியில் உள்ளது.</p>
+      <button class="btn-dark" id="openChromeBtn" type="button">குரோமில் திற</button>
       <button class="btn-brown" id="askMicBtn" type="button">மைக் அனுமதி கேள்</button>
     </section>
 
     <section class="card sheet" id="settingsSheet">
-      <div class="row-head"><h2>கடை &amp; மொழி அமைப்புகள்</h2></div>
-      <input id="editStoreName" type="text" placeholder="உங்கள் கடைப் பெயர் (Shop Name)" />
-      <input id="editStorePhone" type="tel" placeholder="உங்கள் கடை மொபைல் எண்" />
+      <div class="row-head"><h2>கடை மற்றும் மொழி அமைப்புகள்</h2></div>
+      <input id="editStoreName" type="text" placeholder="உங்கள் கடைப் பெயர்" />
+      <input id="editStorePhone" type="tel" placeholder="உங்கள் கடை கைபேசி எண்" />
       <select id="voiceLang" style="margin-top:8px;">
-        <option value="ta-IN">தமிழ் (Tamil - India)</option>
-        <option value="en-IN">English (India)</option>
-        <option value="hi-IN">हिन्दी (Hindi)</option>
-        <option value="te-IN">తెలుగు (Telugu)</option>
-        <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
-        <option value="ml-IN">മലയാളം (Malayalam)</option>
+        <option value="ta-IN">தமிழ்</option>
+        <option value="en-IN">ஆங்கிலம்</option>
+        <option value="hi-IN">இந்தி</option>
+        <option value="te-IN">தெலுங்கு</option>
+        <option value="kn-IN">கன்னடம்</option>
+        <option value="ml-IN">மலையாளம்</option>
       </select>
       <button class="btn-add" id="saveStoreBtn" type="button" style="margin-top:8px;width:100%;">சேமி</button>
     </section>
 
     <section class="card">
       <div class="row-head">
-        <h2>வாடிக்கையாளர் விவரம் (Customer)</h2>
-        <span>குரலிலும் சொல்லலாம்: "வாடிக்கையாளர் ரமேஷ்"</span>
+        <h2>வாடிக்கையாளர் விவரம்</h2>
+        <span>குரலிலும் சொல்லலாம்: வாடிக்கையாளர் ரமேஷ்</span>
       </div>
-      <input id="custName" type="text" placeholder="வாடிக்கையாளர் பெயர் / Name" />
-      <input id="custPhone" type="tel" inputmode="tel" placeholder="10-இலக்க மொபைல் / Mobile" />
+      <input id="custName" type="text" placeholder="வாடிக்கையாளர் பெயர்" />
+      <input id="custPhone" type="tel" inputmode="tel" placeholder="10 இலக்க கைபேசி எண்" />
     </section>
 
     <section class="card transcript-box">
       <div>
-        <small>கேட்ட குரல் / TRANSCRIPT</small>
-        <strong id="transcriptText">எ.கா: "பால் 24" • "சர்க்கரை 100 g 10" • "கொடுத்தது 50"</strong>
+        <small>கேட்ட குரல்</small>
+        <strong id="transcriptText">எ.கா: பால் 24 • சர்க்கரை 100 கிராம் ₹10 • கொடுத்தது 50</strong>
       </div>
-      <button class="edit-btn" id="editTranscriptBtn" type="button">+ Edit</button>
+      <button class="edit-btn" id="editTranscriptBtn" type="button">+ திருத்து</button>
     </section>
 
     <section class="card">
       <div class="row-head">
-        <h2>பில் கார்ட் (Bill Cart)</h2>
-        <button class="clear-link" id="clearCartBtn" type="button">Clear / அழி</button>
+        <h2>பில் பட்டியல்</h2>
+        <button class="clear-link" id="clearCartBtn" type="button">அழி</button>
       </div>
       <div id="cartContainer" class="cart-empty">
-        <strong>பில் கார்ட் காலியாக உள்ளது</strong>
-        கீழே உள்ள MIC பட்டனை அழுத்தி "பால் 24", "சர்க்கரை 100 g 10" என்று சொல்லவும்
+        <strong>பில் பட்டியல் காலியாக உள்ளது</strong>
+        கீழே உள்ள மைக் பொத்தானை அழுத்தி பால் 24, சர்க்கரை 100 கிராம் ₹10 என்று சொல்லவும்
       </div>
     </section>
 
     <section class="card">
       <div class="total-row">
         <div>
-          <small>வாங்கியது மொத்தம் / Grand Total</small>
+          <small>வாங்கியது மொத்தம்</small>
           <strong id="grandTotal">₹0.00</strong>
-          <small id="totalItems">மொத்தப் பொருள்கள் (Total Items): 0</small>
+          <small id="totalItems">மொத்தப் பொருள்கள்: 0</small>
         </div>
         <button class="speak-btn" id="speakTotalBtn" type="button">🔊<span>சொல்லு</span></button>
       </div>
@@ -275,11 +293,11 @@
 
   <footer class="dock">
     <div class="dock-left">
-      <label class="hands-lbl"><input type="checkbox" id="handsFree" /> Hands-Free</label>
+      <label class="hands-lbl"><input type="checkbox" id="handsFree" /> தொடர் குரல்</label>
       <button class="manual-btn" id="manualToggle" type="button">+ கைமுறை</button>
     </div>
-    <button class="mic-fab" id="micBtn" type="button" aria-label="MIC">🎙️<span>MIC</span></button>
-    <button class="share-fab" id="sharePdfBtn" type="button">⬇ PDF அனுப்பு (Share PDF)</button>
+    <button class="mic-fab" id="micBtn" type="button" aria-label="மைக்">🎙️<span>மைக்</span></button>
+    <button class="share-fab" id="sharePdfBtn" type="button">⬇ பிடிஎஃப் அனுப்பு</button>
   </footer>
 
   <script>
@@ -295,8 +313,22 @@
     const custPhoneEl = document.getElementById("custPhone");
     const transcriptEl = document.getElementById("transcriptText");
     const voiceLangEl = document.getElementById("voiceLang");
+    const quickLangEl = document.getElementById("quickLang");
     const micBtn = document.getElementById("micBtn");
     const micWarn = document.getElementById("micWarn");
+
+    function setLang(code) {
+      voiceLangEl.value = code;
+      quickLangEl.value = code;
+      document.documentElement.lang = code.split("-")[0];
+      localStorage.setItem("kb_free_lang", code);
+    }
+
+    function setStatus(msg) {
+      const el = document.getElementById("voiceStatus");
+      if (el) el.textContent = msg;
+      transcriptEl.textContent = msg;
+    }
 
     function speak(msg) {
       if (!("speechSynthesis" in window)) return;
@@ -310,23 +342,58 @@
       return boughtItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
     }
 
+    function getUnitTarget(langCode) {
+      const map = {
+        "ta-IN": { g: "g", kg: "kg", ml: "ml", l: "l" },
+        "en-IN": { g: "g", kg: "kg", ml: "ml", l: "l" },
+        "hi-IN": { g: "ग्राम", kg: "किलो", ml: "मिली", l: "लीटर" },
+        "te-IN": { g: "గ్రా", kg: "కిలో", ml: "మిలీ", l: "లీ" },
+        "kn-IN": { g: "ಗ್ರಾಂ", kg: "ಕೆಜಿ", ml: "ಮಿಲೀ", l: "ಲೀ" },
+        "ml-IN": { g: "ഗ്രാം", kg: "കിലോ", ml: "മില്ലി", l: "ലി" }
+      };
+      return map[langCode] || map["ta-IN"];
+    }
+
+    function normalizeUnitLabel(text) {
+      const u = getUnitTarget(voiceLangEl.value);
+      let s = String(text || "");
+      s = s.replace(/(\d+(?:\.\d+)?)\s*(?:கிராம்கள்|கிராம்|grams?|gram|gms|gm|ग्राम|ग्रॅम|గ్రాములు|గ్రా|ಗ್ರಾಂ|ഗ്രാം)/gi, `$1 ${u.g}`);
+      s = s.replace(/(\d+(?:\.\d+)?)\s*(?:கிலோகிராம்|கிலோ|kilograms?|kg|किलो|కిలో|ಕೆಜಿ|കിലോ)/gi, `$1 ${u.kg}`);
+      s = s.replace(/(\d+(?:\.\d+)?)\s*(?:மில்லிலிட்டர்|மில்லி|milliliters?|ml|मिली|మిలీ|ಮಿಲೀ|മില്ലി)/gi, `$1 ${u.ml}`);
+      s = s.replace(/(\d+(?:\.\d+)?)\s*(?:லிட்டர்|litres?|liters?|l|लीटर|లీ|ലി)/gi, `$1 ${u.l}`);
+      return s.trim();
+    }
+
     function extractPrice(text) {
-      const priceMatches = [...text.matchAll(/(\d+(?:\.\d+)?)\s*(?:ரூபாய்|ரூபா|₹|rs\.?|inr)\b/gi)];
-  if (priceMatches.length) {
-    return Number(priceMatches[priceMatches.length - 1][1]);
-  }
+      const raw = String(text || "");
 
-  const cleaned = text.replace(
-    /(\d+(?:\.\d+)?)\s*(?:கிராம்|கிராம்கள்|கிலோ|மில்லி|லிட்டர்|பீஸ்|பாக்கெட்|g|gm|gms|grams?|kg|ml|l|litre|litres|pcs|piece|pieces)\b/gi,
-    " "
-  );
-  const nums = cleaned.match(/(\d+(?:\.\d+)?)/g);
-  if (nums && nums.length) {
-    return Number(nums[nums.length - 1]);
-  }
+      const symBefore = [...raw.matchAll(/(?:₹|rs\.?|inr)\s*(\d+(?:\.\d+)?)/gi)];
+      if (symBefore.length) return Number(symBefore[symBefore.length - 1][1]);
 
-  const fallback = text.match(/(\d+(?:\.\d+)?)/g);
-  return fallback ? Number(fallback[fallback.length - 1]) : NaN;
+      const wordAfter = [...raw.matchAll(/(\d+(?:\.\d+)?)\s*(?:ரூபாய்|ரூபா|₹|rs\.?|inr|rupees?|rupee)/gi)];
+      if (wordAfter.length) return Number(wordAfter[wordAfter.length - 1][1]);
+
+      const unitPattern = "(?:கிராம்கள்|கிராம்|கிலோகிராம்|கிலோ|மில்லிலிட்டர்|மில்லி|லிட்டர்|பாக்கெட்|பீஸ்|grams?|gram|gms|gm|kg|kilograms?|milliliters?|ml|litres?|liters?|pcs|pieces?|piece|ग्राम|किलो|लीटर|मिली|ग्रॅम|కిలో|గ్రాములు|గ్రా|ಕೆಜಿ|ಗ್ರಾಂ|ಮಿಲೀ|കിലോ|ഗ്രാം|മില്ലി)";
+      let noUnits = raw.replace(new RegExp(`(\\d+(?:\\.\\d+)?)\\s*${unitPattern}`, "gi"), " ");
+      noUnits = noUnits.replace(new RegExp(`${unitPattern}\\s*(\\d+(?:\\.\\d+)?)`, "gi"), " ");
+
+      const numWords = [
+        ["தொண்ணூறு", 90], ["எண்பது", 80], ["எழுபது", 70], ["அறுபது", 60],
+        ["ஐம்பது", 50], ["நாற்பது", 40], ["முப்பது", 30], ["இருபது", 20],
+        ["பதினைந்து", 15], ["பன்னிரண்டு", 12], ["பத்து", 10], ["ஒன்பது", 9],
+        ["எட்டு", 8], ["ஏழு", 7], ["ஆறு", 6], ["ஐந்து", 5], ["அஞ்சு", 5],
+        ["நான்கு", 4], ["நாலு", 4], ["மூன்று", 3], ["மூணு", 3],
+        ["இரண்டு", 2], ["ரெண்டு", 2], ["ஒன்று", 1], ["ஒரு", 1],
+        ["பச்சாஸ்", 50], ["தீஸ்", 30], ["பீஸ்", 20], ["தஸ்", 10], ["சௌ", 100]
+      ];
+      for (const [w, val] of numWords) {
+        if (noUnits.includes(w)) {
+          noUnits = noUnits.split(w).join(` ${val} `);
+        }
+      }
+
+      const nums = noUnits.match(/\d+(?:\.\d+)?/g);
+      return nums && nums.length ? Number(nums[nums.length - 1]) : NaN;
     }
 
     function renderCart() {
@@ -336,7 +403,7 @@
 
       if (!boughtItems.length) {
         box.className = "cart-empty";
-        box.innerHTML = '<strong>பில் கார்ட் காலியாக உள்ளது</strong>கீழே உள்ள MIC பட்டனை அழுத்தி "பால் 24", "சர்க்கரை 100 g 10" என்று சொல்லவும்';
+        box.innerHTML = "<strong>பில் பட்டியல் காலியாக உள்ளது</strong>கீழே உள்ள மைக் பொத்தானை அழுத்தி பால் 24, சர்க்கரை 100 g ₹10 என்று சொல்லவும்";
       } else {
         box.className = "";
         box.innerHTML = boughtItems.map(it =>
@@ -345,7 +412,7 @@
       }
 
       document.getElementById("grandTotal").textContent = `₹${bought.toFixed(2)}`;
-      document.getElementById("totalItems").textContent = `மொத்தப் பொருள்கள் (Total Items): ${boughtItems.length}`;
+      document.getElementById("totalItems").textContent = `மொத்தப் பொருள்கள்: ${boughtItems.length}`;
       document.getElementById("givenSum").textContent = `₹${givenAmount.toFixed(2)}`;
       document.getElementById("recvSum").textContent = `₹${bought.toFixed(2)}`;
       document.getElementById("balSum").textContent = `₹${balance.toFixed(2)}`;
@@ -354,15 +421,15 @@
     function addBoughtItem(label, amount) {
       const num = Number(amount);
       if (!Number.isFinite(num) || num <= 0) return;
-      boughtItems.push({ label: label.trim() || "பொருள்", amount: num });
+      boughtItems.push({ label: normalizeUnitLabel(label) || "பொருள்", amount: num });
       renderCart();
     }
 
     function sharePdfDirect() {
       const digits = (custPhoneEl.value || "").replace(/\D/g, "");
       if (!digits) {
-        transcriptEl.textContent = "முதலில் 10-இலக்க மொபைல் எண்ணை உள்ளிடவும்.";
-        speak("மொபைல் எண்ணை உள்ளிடவும்");
+        setStatus("முதலில் 10 இலக்க கைபேசி எண்ணை உள்ளிடவும்.");
+        speak("கைபேசி எண்ணை உள்ளிடவும்");
         return;
       }
       const phone = digits.length === 10 ? "91" + digits : digits;
@@ -371,7 +438,7 @@
 
       const lines = [
         `*${storeNameEl.textContent}*`,
-        `வாடிக்கையாளர்: ${custNameEl.value || "Customer"}`,
+        `வாடிக்கையாளர்: ${custNameEl.value || "வாடிக்கையாளர்"}`,
         ...boughtItems.map(x => `• ${x.label}: ₹${Number(x.amount).toFixed(2)}`),
         `கொடுத்தது: ₹${givenAmount.toFixed(2)}`,
         `வாங்கியது: ₹${bought.toFixed(2)}`,
@@ -394,7 +461,7 @@
     function handleTranscript(text, fromVoice = true) {
       const clean = text.trim();
       const lower = clean.toLowerCase();
-      transcriptEl.textContent = clean;
+      transcriptEl.textContent = normalizeUnitLabel(clean);
 
       if (lower.includes("வாடிக்கையாளர்") || lower.includes("customer")) {
         custNameEl.value = clean.replace(/வாடிக்கையாளர்|customer/gi, "").trim();
@@ -428,19 +495,36 @@
 
     function startMic() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { micWarn.classList.add("show"); return; }
-      rec = new SR();
-      rec.lang = voiceLangEl.value;
-      rec.continuous = handsFree;
-      listening = true;
-      micBtn.classList.add("listening");
-      rec.onresult = (e) => handleTranscript(e.results[e.results.length - 1][0].transcript, true);
-      rec.onerror = () => { micWarn.classList.add("show"); listening = false; micBtn.classList.remove("listening"); };
-      rec.onend = () => {
-        if (handsFree && listening) { try { rec.start(); } catch (_) {} }
-        else { listening = false; micBtn.classList.remove("listening"); }
-      };
-      try { rec.start(); } catch (_) { micWarn.classList.add("show"); }
+      if (!SR) {
+        micWarn.classList.add("show");
+        setStatus("இந்த உலாவியில் மைக் இல்லை. குரோமில் திறக்கவும்.");
+        return;
+      }
+      try {
+        rec = new SR();
+        rec.lang = voiceLangEl.value;
+        rec.continuous = handsFree;
+        listening = true;
+        micBtn.classList.add("listening");
+        setStatus("கேட்கிறது... பேசுங்கள்");
+        rec.onresult = (e) => handleTranscript(e.results[e.results.length - 1][0].transcript, true);
+        rec.onerror = (e) => {
+          micWarn.classList.add("show");
+          listening = false;
+          micBtn.classList.remove("listening");
+          setStatus("மைக் பிழை: " + (e.error || "அனுமதி இல்லை"));
+        };
+        rec.onend = () => {
+          if (handsFree && listening) { try { rec.start(); } catch (_) {} }
+          else { listening = false; micBtn.classList.remove("listening"); }
+        };
+        rec.start();
+      } catch (_) {
+        micWarn.classList.add("show");
+        listening = false;
+        micBtn.classList.remove("listening");
+        setStatus("மைக் தொடங்க முடியவில்லை.");
+      }
     }
 
     micBtn.addEventListener("click", () => {
@@ -454,12 +538,8 @@
       const amt = Number(document.getElementById("mAmt").value);
       const type = document.getElementById("mType").value;
       if (!Number.isFinite(amt) || amt <= 0) return;
-      if (type === "given") {
-        givenAmount = amt;
-        renderCart();
-      } else {
-        addBoughtItem(item, amt);
-      }
+      if (type === "given") { givenAmount = amt; renderCart(); }
+      else { addBoughtItem(item, amt); }
       document.getElementById("mItem").value = "";
       document.getElementById("mAmt").value = "";
     });
@@ -477,17 +557,15 @@
     document.getElementById("settingsToggle").addEventListener("click", () => document.getElementById("settingsSheet").classList.toggle("open"));
     document.getElementById("saveStoreBtn").addEventListener("click", () => {
       const nameVal = document.getElementById("editStoreName").value.trim() || "உங்கள் கடை";
-      const phoneVal = document.getElementById("editStorePhone").value.trim() || "மொபைல்";
+      const phoneVal = document.getElementById("editStorePhone").value.trim() || "கைபேசி";
       storeNameEl.textContent = nameVal;
       storePhoneEl.textContent = phoneVal;
       localStorage.setItem("kb_free_store", nameVal);
       localStorage.setItem("kb_free_phone", phoneVal);
+      setLang(voiceLangEl.value);
       document.getElementById("settingsSheet").classList.remove("open");
     });
-    document.getElementById("langToggle").addEventListener("click", () => {
-      voiceLangEl.value = voiceLangEl.value === "ta-IN" ? "en-IN" : "ta-IN";
-      document.getElementById("langToggle").textContent = voiceLangEl.value === "ta-IN" ? "தமிழ்" : "English";
-    });
+    quickLangEl.addEventListener("change", (e) => setLang(e.target.value));
     document.getElementById("openChromeBtn").addEventListener("click", () => window.open(location.href, "_blank"));
     document.getElementById("askMicBtn").addEventListener("click", () => {
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -499,11 +577,13 @@
     });
 
     const savedName = localStorage.getItem("kb_free_store") || "உங்கள் கடை";
-    const savedPhone = localStorage.getItem("kb_free_phone") || "மொபைல்";
+    const savedPhone = localStorage.getItem("kb_free_phone") || "கைபேசி";
+    const savedLang = localStorage.getItem("kb_free_lang") || "ta-IN";
     storeNameEl.textContent = savedName;
     storePhoneEl.textContent = savedPhone;
+    setLang(savedLang);
     document.getElementById("editStoreName").value = savedName === "உங்கள் கடை" ? "" : savedName;
-    document.getElementById("editStorePhone").value = savedPhone === "மொபைல்" ? "" : savedPhone;
+    document.getElementById("editStorePhone").value = savedPhone === "கைபேசி" ? "" : savedPhone;
     renderCart();
   </script>
 </body>
