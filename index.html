@@ -3,31 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>குரல் பில்</title>
+  <title>உங்கள் கடை - குரல் பில்</title>
   <style>
     :root {
-      --green: #0b7a4b;
-      --bg: #f3f7f5;
+      --teal-light: #17a589;
+      --teal-mid: #0f766e;
+      --teal-dark: #0a4f4a;
+      --bg: #eef4f2;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --border: #d8e5de;
-      --warn-bg: #fef7d6;
-      --warn-border: #e5c668;
-      --rose: #e11d48;
+      --border: #dce8e4;
+      --pill-bg: #f1f5f4;
+      --crimson: #e11d48;
+      --crimson-dark: #be123c;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, "Noto Sans Tamil", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 112px;
+      padding-bottom: 118px;
     }
+
     .topbar {
-      background: var(--green);
-      color: #fff;
-      padding: 12px 14px;
+      background: linear-gradient(135deg, var(--teal-light) 0%, var(--teal-mid) 58%, var(--teal-dark) 100%);
+      color: #ffffff;
+      padding: 14px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -35,32 +40,132 @@
       position: sticky;
       top: 0;
       z-index: 20;
+      box-shadow: 0 4px 14px rgba(10, 79, 74, 0.16);
     }
-    .store-meta strong { font-size: 16px; display: block; line-height: 1.25; }
-    .store-meta small { font-size: 12px; opacity: 0.92; display: block; margin-top: 2px; }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      margin-top: 5px;
+      font-size: 12px;
+      opacity: 0.95;
+    }
+
     .top-actions {
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
-    .top-btn-row { display: flex; gap: 6px; }
-    .lang-select {
-      width: 170px;
-      border: 1px solid rgba(255,255,255,0.45);
-      background: rgba(255,255,255,0.16);
-      color: #fff;
+
+    .lang-pill,
+    .gear-btn {
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 13px;
+      height: 40px;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-    .lang-select option { color: #0f172a; background: #fff; }
-    .pill-btn {
-      border: 1px solid rgba(255,255,255,0.45);
-      background: rgba(255,255,255,0.16);
-      color: #fff;
+
+    .lang-pill {
+      padding: 0 14px;
+      font-size: 14px;
+    }
+
+    .gear-btn {
+      width: 40px;
+      font-size: 18px;
+    }
+
+    .logout-btn {
+      border: none;
+      background: linear-gradient(180deg, #f43f5e 0%, var(--crimson-dark) 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.15;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(190, 18, 60, 0.28);
+    }
+
+    .wrap {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .card-hint {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: right;
+      line-height: 1.3;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #d5e0dc;
+      border-radius: 12px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #f8fbfa;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .field-input:last-child { margin-bottom: 0; }
+
+    .mini-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 12px;
@@ -68,355 +173,440 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .wrap { max-width: 520px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-    }
-    .warn-card {
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      display: none;
-    }
-    .warn-card.show { display: block; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    input, select, button { font-family: inherit; }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 14px;
-      background: #fff;
-    }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .btn {
+
+    .clear-link {
       border: none;
-      border-radius: 12px;
-      padding: 10px 14px;
+      background: transparent;
+      color: var(--crimson);
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
+      padding: 2px 4px;
+      white-space: nowrap;
     }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-dark { background: #0f172a; color: #fff; }
-    .btn-light { background: #eef3f0; color: #0f172a; }
-    .btn-rose { background: var(--rose); color: #fff; }
-    .mic-btn {
-      width: 100%;
-      padding: 14px;
-      border-radius: 14px;
-      font-size: 16px;
-      background: var(--green);
-      color: #fff;
+
+    .transcript-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      min-height: 24px;
     }
-    .mic-btn.listening { background: var(--rose); }
-    .status { font-size: 13px; color: var(--muted); margin-top: 8px; }
-    .transcript-box {
-      margin-top: 8px;
-      padding: 10px;
-      border-radius: 10px;
-      background: #f8fafc;
-      border: 1px dashed var(--border);
-      min-height: 40px;
-      font-size: 14px;
-    }
-    .cart-item {
+
+    .cart-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       padding: 8px 0;
-      border-bottom: 1px solid #eef2f0;
-      font-size: 14px;
+      border-top: 1px solid #eef2f1;
+      font-size: 15px;
     }
-    .totals { margin-top: 10px; font-size: 14px; display: grid; gap: 4px; }
+
+    .total-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .total-label { font-size: 13px; color: var(--muted); font-weight: 700; }
+    .total-amount { font-size: 28px; font-weight: 900; color: var(--teal-mid); line-height: 1.15; margin-top: 2px; }
+    .total-items { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    .say-btn {
+      border: 1px solid #d5e0dc;
+      background: #f8fbfa;
+      color: var(--text);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .summary-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .pill-stat {
+      background: var(--pill-bg);
+      border-radius: 12px;
+      padding: 9px 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .manual-panel {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .manual-panel.open { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .status-bar {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      min-height: 16px;
+    }
+
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 8px 12px 12px;
+      z-index: 25;
+      box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .dock-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 118px 74px 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dock-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hands-lbl {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .hands-lbl input { width: 15px; height: 15px; margin: 0; }
+
+    .manual-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fbfa;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mic-fab {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 4px solid #a7f3d0;
+      background: radial-gradient(circle at 30% 25%, #2dd4bf 0%, var(--teal-mid) 65%, var(--teal-dark) 100%);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.35);
+    }
+
+    .mic-fab.listening {
+      border-color: #fda4af;
+      background: radial-gradient(circle at 30% 25%, #fb7185 0%, var(--crimson-dark) 100%);
+    }
+
+    .pdf-fab {
+      height: 60px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--teal-light) 0%, var(--teal-mid) 65%, var(--teal-dark) 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.2;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(15, 118, 110, 0.25);
+    }
+
     .sheet {
       position: fixed;
       inset: 0;
-      background: rgba(15,23,42,0.5);
+      background: rgba(15, 23, 42, 0.5);
       display: none;
       align-items: flex-end;
-      z-index: 50;
+      z-index: 40;
     }
+
     .sheet.open { display: flex; }
+
     .sheet-card {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
-      background: #fff;
-      border-radius: 20px 20px 0 0;
-      padding: 16px;
+      background: #ffffff;
+      border-radius: 22px 22px 0 0;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-    .manual-panel { display: none; margin-top: 10px; }
-    .manual-panel.open { display: block; }
+
+    .btn-primary {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      background: var(--teal-mid);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 14px;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     @media print {
-      .topbar, .no-print { display: none !important; }
-      body { background: #fff; padding: 0; }
-      .card { border: none; }
+      .topbar, .dock, .no-print, .sheet { display: none !important; }
+      body { background: #ffffff; padding-bottom: 0; }
+      .card { box-shadow: none; border-color: #cbd5e1; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="store-meta">
-      <strong id="storeNameEl">SCS Store</strong>
-      <small id="storePhoneEl">9655541897</small>
+    <div>
+      <div class="brand-title" id="storeNameEl">உங்கள் கடை</div>
+      <div class="brand-badge" id="storeModeEl">மொபைல்</div>
+      <div class="brand-sub">Voice Ready · தமிழ் / English</div>
     </div>
     <div class="top-actions">
-      <select id="quickLangEl" class="lang-select" aria-label="Language">
-        <option value="ta-IN">தமிழ்</option>
-        <option value="en-IN">English</option>
-        <option value="hi-IN">हिन्दी</option>
-      </select>
-      <div class="top-btn-row">
-        <button type="button" id="settingsToggle" class="pill-btn">செட்டிங்ஸ்</button>
-        <button type="button" id="openChromeBtn" class="pill-btn">Chrome</button>
-      </div>
+      <button type="button" class="lang-pill" id="langToggleBtn">தமிழ்</button>
+      <button type="button" class="gear-btn" id="settingsToggle" aria-label="Settings">⚙</button>
+      <button type="button" class="logout-btn" id="logoutBtn">Logout /<br>மாற்று</button>
     </div>
   </header>
 
   <main class="wrap">
-    <section id="micWarn" class="card warn-card">
-      <strong>மைக் அனுமதி தேவை</strong>
-      <div id="micWarnText" class="status">உலாவியில் மைக் அனுமதி வழங்கவும் அல்லது Chrome-இல் திறக்கவும்.</div>
-      <div class="row" style="margin-top:8px;">
-        <button type="button" id="askMicBtn" class="btn btn-dark">மைக் அனுமதி கேள்</button>
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">வாடிக்கையாளர் விவரம் (Customer)</div>
+        <div class="card-hint">குரலிலும் சொல்லலாம்:<br>"வாடிக்கையாளர் ரமேஷ்"</div>
       </div>
+      <input type="text" class="field-input" id="custNameEl" value="பிரகாஷ்" placeholder="வாடிக்கையாளர் பெயர்" />
+      <input type="tel" class="field-input" id="custPhoneEl" value="9787794891" placeholder="கைபேசி எண்" />
     </section>
 
     <section class="card">
-      <div class="grid-2">
-        <input id="custNameEl" type="text" placeholder="வாடிக்கையாளர் பெயர்" />
-        <input id="custPhoneEl" type="tel" placeholder="கைபேசி எண்" />
+      <div class="card-head">
+        <div>
+          <div class="card-hint" style="text-align:left; font-weight:700;">கேட்ட குரல் / TRANSCRIPT</div>
+          <div class="transcript-text" id="transcriptEl">பால் ஒரு பாக்கெட் 24 ரூபா</div>
+        </div>
+        <button type="button" class="mini-btn no-print" id="editTranscriptBtn">+ Edit</button>
       </div>
+      <div class="status-bar" id="statusEl">தயார்</div>
     </section>
 
-    <section class="card no-print">
-      <button type="button" id="micBtn" class="btn mic-btn">🎤 குரல் பில் தொடங்கு</button>
-      <label class="row" style="margin-top:8px; font-size:13px;">
-        <input id="handsFree" type="checkbox" style="width:auto;" />
-        <span>தொடர்ச்சியான கேட்பு (Hands-free)</span>
-      </label>
-      <div id="statusEl" class="status">தயார்</div>
-      <div id="transcriptEl" class="transcript-box">உதாரணம்: "சர்க்கரை 100 g ₹10 என்று சொல்லவும்"</div>
-      <div class="row" style="margin-top:10px;">
-        <button type="button" id="editTranscriptBtn" class="btn btn-light">திருத்து</button>
-        <button type="button" id="manualToggle" class="btn btn-light">+ கைமுறை</button>
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">பில் கார்ட் (Bill Cart)</div>
+        <button type="button" class="clear-link no-print" id="clearCartBtn">Clear / அழி</button>
       </div>
-      <div class="row" style="margin-top:8px;">
-        <button type="button" id="speakTotalBtn" class="btn btn-light">🔊 தொகை சொல்</button>
+      <div id="cartContainer"></div>
+    </section>
+
+    <section class="card">
+      <div class="total-box">
+        <div>
+          <div class="total-label">டோட்டல் ரேட் / Grand Total</div>
+          <div class="total-amount" id="grandTotal">₹24.00</div>
+          <div class="total-items">மொத்தப் பொருள்கள் (Total Items): <strong id="totalItems">1</strong></div>
+        </div>
+        <button type="button" class="say-btn no-print" id="speakTotalBtn">🔊<span>சொல்லு</span></button>
       </div>
 
-      <div id="manualPanel" class="manual-panel">
-        <div class="grid-2" style="margin-top:8px;">
-          <input id="mItem" type="text" placeholder="பொருள் பெயர்" />
-          <input id="mAmt" type="number" step="0.01" placeholder="தொகை (₹)" />
+      <div class="summary-pills">
+        <div class="pill-stat">கொடுத்தது: <span id="givenSum">₹24</span></div>
+        <div class="pill-stat">வாங்கியது: <span id="recvSum">₹0</span></div>
+        <div class="pill-stat">மீதி: <span id="balSum">₹24</span></div>
+      </div>
+
+      <div class="manual-panel no-print" id="manualPanel">
+        <div class="grid-2">
+          <input type="text" class="field-input" id="mItem" placeholder="பொருள் பெயர்" />
+          <input type="number" step="0.01" class="field-input" id="mAmt" placeholder="தொகை (₹)" />
         </div>
-        <div class="row" style="margin-top:8px;">
-          <select id="mType" style="max-width:180px;">
+        <div class="grid-2">
+          <select class="field-input" id="mType">
             <option value="item">வாங்கிய பொருள்</option>
             <option value="given">கொடுத்த தொகை</option>
           </select>
-          <button type="button" id="mAddBtn" class="btn btn-green">சேர்</button>
+          <button type="button" class="btn-primary" id="mAddBtn">சேர்</button>
         </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div id="cartContainer"></div>
-      <div class="totals">
-        <div>மொத்தப் பொருள்கள்: <strong id="totalItems">0</strong></div>
-        <div>மொத்தம்: ₹<strong id="grandTotal">0.00</strong></div>
-        <div>கொடுத்தது: ₹<strong id="givenSum">0.00</strong></div>
-        <div>வாங்கியது: ₹<strong id="recvSum">0.00</strong></div>
-        <div>மீதி: ₹<strong id="balSum">0.00</strong></div>
-      </div>
-      <div class="row no-print" style="margin-top:12px;">
-        <button type="button" id="sharePdfBtn" class="btn btn-green">PDF / அச்சு</button>
-        <button type="button" id="clearCartBtn" class="btn btn-light">பட்டியல் அழி</button>
-        <button type="button" id="resetBtn" class="btn btn-rose">முழு Reset</button>
       </div>
     </section>
   </main>
 
-  <div id="settingsSheet" class="sheet no-print">
+  <footer class="dock">
+    <div class="dock-inner">
+      <div class="dock-left">
+        <label class="hands-lbl">
+          <input type="checkbox" id="handsFree" />
+          <span>Hands-Free</span>
+        </label>
+        <button type="button" class="manual-btn" id="manualToggle">+ கைமுறை</button>
+      </div>
+      <button type="button" class="mic-fab" id="micBtn">🎙<span>MIC</span></button>
+      <button type="button" class="pdf-fab" id="sharePdfBtn">↓ PDF அனுப்பு<br>(Share PDF)</button>
+    </div>
+  </footer>
+
+  <div class="sheet" id="settingsSheet">
     <div class="sheet-card">
-      <strong>கடை அமைப்புகள்</strong>
-      <input id="editStoreName" type="text" placeholder="கடை பெயர்" />
-      <input id="editStorePhone" type="tel" placeholder="கடை கைபேசி எண்" />
-      <select id="voiceLangEl">
+      <strong style="font-size:16px;">கடை அமைப்புகள் (Settings)</strong>
+      <input type="text" class="field-input" id="editStoreName" placeholder="கடை பெயர்" />
+      <input type="text" class="field-input" id="editStoreMode" placeholder="பிரிவு (எ.கா. மொபைல்)" />
+      <select class="field-input" id="voiceLangEl">
         <option value="ta-IN">தமிழ் (ta-IN)</option>
         <option value="en-IN">English (en-IN)</option>
-        <option value="hi-IN">हिन्दी (hi-IN)</option>
       </select>
-      <div class="row">
-        <button type="button" id="saveStoreBtn" class="btn btn-green">சேமி</button>
-        <button type="button" id="closeSettingsBtn" class="btn btn-light">மூடு</button>
-      </div>
+      <button type="button" class="btn-primary" id="saveStoreBtn">சேமி</button>
+      <button type="button" class="btn-secondary" id="closeSettingsBtn">மூடு</button>
     </div>
   </div>
 
   <script>
-    const STORE_NAME_KEY = "kb_free_store";
-    const STORE_PHONE_KEY = "kb_free_phone";
-    const STORE_LANG_KEY = "kb_free_lang";
-
-    const storeNameEl = document.getElementById("storeNameEl");
-    const storePhoneEl = document.getElementById("storePhoneEl");
-    const quickLangEl = document.getElementById("quickLangEl");
-    const voiceLangEl = document.getElementById("voiceLangEl");
-    const micBtn = document.getElementById("micBtn");
-    const micWarn = document.getElementById("micWarn");
-    const statusEl = document.getElementById("statusEl");
-    const transcriptEl = document.getElementById("transcriptEl");
-    const custNameEl = document.getElementById("custNameEl");
-    const custPhoneEl = document.getElementById("custPhoneEl");
-    const settingsSheet = document.getElementById("settingsSheet");
-
-    let boughtItems = [];
-    let givenAmount = 0;
-    let handsFree = false;
-    let listening = false;
-    let rec = null;
-
     const on = (id, ev, fn) => {
       const el = document.getElementById(id);
       if (el) el.addEventListener(ev, fn);
     };
 
-    function setStatus(msg) {
-      if (statusEl) statusEl.textContent = msg;
-    }
+    let items = [{ label: "பால் ஒரு பாக்கெட் 24 ரூபா (கொடுத்தது)", amount: 24 }];
+    let givenAmount = 24;
+    let handsFree = false;
+    let listening = false;
+    let rec = null;
 
-    function normalizeUnitLabel(text) {
-      return String(text || "").replace(/\s+/g, " ").trim();
-    }
+    const setText = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
 
-    function extractPrice(text) {
-      const match = String(text || "").match(/(?:₹|rs\.?|ரூபாய்|ரூ)?\s*(\d+(?:\.\d+)?)/i);
-      return match ? Number(match[1]) : NaN;
-    }
-
-    function getBoughtTotal() {
-      return boughtItems.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-    }
+    const setStatus = (msg) => setText("statusEl", msg);
 
     function speak(text) {
       if (!("speechSynthesis" in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = (voiceLangEl && voiceLangEl.value) || "ta-IN";
-        window.speechSynthesis.speak(utter);
+        const u = new SpeechSynthesisUtterance(text);
+        const langSel = document.getElementById("voiceLangEl");
+        u.lang = (langSel && langSel.value) || "ta-IN";
+        window.speechSynthesis.speak(u);
       } catch (_) {}
     }
 
     function renderCart() {
       const box = document.getElementById("cartContainer");
-      const bought = getBoughtTotal();
-      const balance = givenAmount - bought;
+      const total = items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const balance = givenAmount - total;
 
       if (box) {
-        if (!boughtItems.length) {
-          box.innerHTML = '<strong>பட்டியல் காலியாக உள்ளது</strong>';
+        if (!items.length) {
+          box.innerHTML = '<div class="cart-row"><span>பட்டியல் காலியாக உள்ளது</span><strong>₹0.00</strong></div>';
         } else {
-          box.innerHTML = boughtItems
-            .map(it => `<div class="cart-item"><span>${it.label}</span><strong>₹${Number(it.amount).toFixed(2)}</strong></div>`)
+          box.innerHTML = items
+            .map((it) => `<div class="cart-row"><span>${it.label}</span><strong>₹${Number(it.amount).toFixed(2)}</strong></div>`)
             .join("");
         }
       }
 
-      const setText = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = val;
-      };
-
-      setText("grandTotal", bought.toFixed(2));
-      setText("totalItems", String(boughtItems.length));
-      setText("givenSum", givenAmount.toFixed(2));
-      setText("recvSum", bought.toFixed(2));
-      setText("balSum", balance.toFixed(2));
+      setText("grandTotal", `₹${total.toFixed(2)}`);
+      setText("totalItems", String(items.length));
+      setText("givenSum", `₹${givenAmount}`);
+      setText("recvSum", `₹${total}`);
+      setText("balSum", `₹${balance}`);
     }
 
-    function addBoughtItem(label, amount) {
+    function addItem(label, amount) {
       const num = Number(amount);
       if (!Number.isFinite(num) || num <= 0) return;
-      boughtItems.push({ label: normalizeUnitLabel(label) || "பொருள்", amount: num });
+      items.push({ label: label || "பொருள்", amount: num });
       renderCart();
     }
 
-    function sharePdfDirect() {
-      window.print();
-    }
-
-    function setLang(lang) {
-      const chosen = lang || "ta-IN";
-      if (quickLangEl) quickLangEl.value = chosen;
-      if (voiceLangEl) voiceLangEl.value = chosen;
-      try { localStorage.setItem(STORE_LANG_KEY, chosen); } catch (_) {}
-    }
-
-    function handleTranscript(text, fromVoice = true) {
+    function handleVoiceText(text) {
       const clean = String(text || "").trim();
       if (!clean) return;
-      const lower = clean.toLowerCase();
-      if (transcriptEl) transcriptEl.textContent = normalizeUnitLabel(clean);
+      setText("transcriptEl", clean);
 
-      if (lower.includes("வாடிக்கையாளர்") || lower.includes("customer")) {
-        if (custNameEl) custNameEl.value = clean.replace(/வாடிக்கையாளர்|customer/gi, "").trim();
-        return;
+      const m = clean.match(/(\d+(?:\.\d+)?)/);
+      if (m) {
+        const amt = Number(m[1]);
+        if (clean.includes("கொடுத்த") || clean.toLowerCase().includes("given")) {
+          givenAmount = amt;
+          renderCart();
+          speak(`கொடுத்தது ${amt} ரூபாய்`);
+          return;
+        }
+        addItem(clean, amt);
+        speak(`${clean} சேர்க்கப்பட்டது`);
       }
-      if (lower.includes("pdf") || lower.includes("share") || lower.includes("அனுப்பு")) {
-        sharePdfDirect();
-        return;
-      }
-      if (lower.includes("clear") || lower.includes("அழி")) {
-        boughtItems = [];
-        givenAmount = 0;
-        renderCart();
-        return;
-      }
-
-      const num = extractPrice(clean);
-      if (!Number.isFinite(num) || num <= 0) return;
-
-      if (fromVoice && (lower.includes("கொடுத்தது") || lower.includes("given") || lower.includes("தந்தாங்க"))) {
-        givenAmount = num;
-        renderCart();
-        const balance = givenAmount - getBoughtTotal();
-        speak(`கொடுத்தது ${num} ரூபாய், மீதி ${balance} ரூபாய்`);
-        return;
-      }
-
-      addBoughtItem(clean, num);
-      speak(`வாங்கியது மொத்தம் ${getBoughtTotal()} ரூபாய்`);
     }
 
     function startMic() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        if (micWarn) micWarn.classList.add("show");
-        setStatus("இந்த உலாவியில் மைக் இல்லை. Chrome-இல் திறக்கவும்.");
+        setStatus("இந்த உலாவியில் மைக் ஆதரவு இல்லை. Chrome-இல் திறக்கவும்.");
         return;
       }
       try {
         rec = new SR();
-        rec.lang = (voiceLangEl && voiceLangEl.value) || "ta-IN";
+        const langSel = document.getElementById("voiceLangEl");
+        rec.lang = (langSel && langSel.value) || "ta-IN";
         rec.continuous = handsFree;
         listening = true;
+        const micBtn = document.getElementById("micBtn");
         if (micBtn) micBtn.classList.add("listening");
         setStatus("கேட்கிறது... பேசுங்கள்");
 
         rec.onresult = (e) => {
           const idx = e.results.length - 1;
-          handleTranscript(e.results[idx][0].transcript, true);
+          handleVoiceText(e.results[idx][0].transcript);
         };
         rec.onerror = (e) => {
-          if (micWarn) micWarn.classList.add("show");
           listening = false;
           if (micBtn) micBtn.classList.remove("listening");
           setStatus("மைக் பிழை: " + ((e && e.error) || "அனுமதி இல்லை"));
@@ -432,9 +622,6 @@
         };
         rec.start();
       } catch (_) {
-        if (micWarn) micWarn.classList.add("show");
-        listening = false;
-        if (micBtn) micBtn.classList.remove("listening");
         setStatus("மைக் தொடங்க முடியவில்லை.");
       }
     }
@@ -443,7 +630,6 @@
       if (listening) {
         listening = false;
         if (rec && typeof rec.stop === "function") rec.stop();
-        if (micBtn) micBtn.classList.remove("listening");
       } else {
         startMic();
       }
@@ -454,112 +640,83 @@
     });
 
     on("manualToggle", "click", () => {
-      const panel = document.getElementById("manualPanel");
-      if (panel) panel.classList.toggle("open");
+      const p = document.getElementById("manualPanel");
+      if (p) p.classList.toggle("open");
     });
 
     on("mAddBtn", "click", () => {
       const itemEl = document.getElementById("mItem");
       const amtEl = document.getElementById("mAmt");
       const typeEl = document.getElementById("mType");
-      const item = itemEl ? itemEl.value.trim() : "";
-      const amt = amtEl ? Number(amtEl.value) : NaN;
-      const type = typeEl ? typeEl.value : "item";
+      const label = (itemEl && itemEl.value.trim()) || "பொருள்";
+      const amt = Number(amtEl && amtEl.value);
       if (!Number.isFinite(amt) || amt <= 0) return;
-
-      if (type === "given") {
+      if (typeEl && typeEl.value === "given") {
         givenAmount = amt;
         renderCart();
       } else {
-        addBoughtItem(item || "பொருள்", amt);
+        addItem(label, amt);
       }
       if (itemEl) itemEl.value = "";
       if (amtEl) amtEl.value = "";
     });
 
     on("clearCartBtn", "click", () => {
-      boughtItems = [];
+      items = [];
       givenAmount = 0;
       renderCart();
     });
 
     on("speakTotalBtn", "click", () => {
-      const bought = getBoughtTotal();
-      const balance = givenAmount - bought;
-      speak(`கொடுத்தது ${givenAmount} ரூபாய், வாங்கியது ${bought} ரூபாய், மீதி ${balance} ரூபாய்`);
+      const total = items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      speak(`மொத்த தொகை ${total} ரூபாய்`);
     });
 
-    on("sharePdfBtn", "click", sharePdfDirect);
-
     on("editTranscriptBtn", "click", () => {
-      const current = transcriptEl ? transcriptEl.textContent : "";
-      const next = prompt("குரல் உரையைத் திருத்துக:", current);
-      if (next) handleTranscript(next, false);
+      const el = document.getElementById("transcriptEl");
+      const next = prompt("குரல் உரையைத் திருத்தவும்:", (el && el.textContent) || "");
+      if (next) handleVoiceText(next);
+    });
+
+    on("sharePdfBtn", "click", () => window.print());
+
+    on("langToggleBtn", "click", (e) => {
+      const voiceSel = document.getElementById("voiceLangEl");
+      const isTa = e.target.textContent.trim() === "தமிழ்";
+      e.target.textContent = isTa ? "EN" : "தமிழ்";
+      if (voiceSel) voiceSel.value = isTa ? "en-IN" : "ta-IN";
     });
 
     on("settingsToggle", "click", () => {
-      if (settingsSheet) settingsSheet.classList.add("open");
+      const sheet = document.getElementById("settingsSheet");
+      const nameEl = document.getElementById("editStoreName");
+      const modeEl = document.getElementById("editStoreMode");
+      if (nameEl) nameEl.value = document.getElementById("storeNameEl").textContent;
+      if (modeEl) modeEl.value = document.getElementById("storeModeEl").textContent;
+      if (sheet) sheet.classList.add("open");
     });
 
     on("closeSettingsBtn", "click", () => {
-      if (settingsSheet) settingsSheet.classList.remove("open");
+      const sheet = document.getElementById("settingsSheet");
+      if (sheet) sheet.classList.remove("open");
     });
 
     on("saveStoreBtn", "click", () => {
-      const editName = document.getElementById("editStoreName");
-      const editPhone = document.getElementById("editStorePhone");
-      const nameVal = (editName && editName.value.trim()) || "SCS Store";
-      const phoneVal = (editPhone && editPhone.value.trim()) || "9655541897";
-      if (storeNameEl) storeNameEl.textContent = nameVal;
-      if (storePhoneEl) storePhoneEl.textContent = phoneVal;
-      try {
-        localStorage.setItem(STORE_NAME_KEY, nameVal);
-        localStorage.setItem(STORE_PHONE_KEY, phoneVal);
-      } catch (_) {}
-      setLang(voiceLangEl ? voiceLangEl.value : "ta-IN");
-      if (settingsSheet) settingsSheet.classList.remove("open");
+      const nameVal = (document.getElementById("editStoreName").value || "").trim();
+      const modeVal = (document.getElementById("editStoreMode").value || "").trim();
+      if (nameVal) setText("storeNameEl", nameVal);
+      if (modeVal) setText("storeModeEl", modeVal);
+      const sheet = document.getElementById("settingsSheet");
+      if (sheet) sheet.classList.remove("open");
     });
 
-    on("quickLangEl", "change", (e) => setLang(e.target.value));
-    on("voiceLangEl", "change", (e) => setLang(e.target.value));
-    on("openChromeBtn", "click", () => window.open(location.href, "_blank"));
-
-    on("askMicBtn", "click", () => {
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        navigator.mediaDevices.getUserMedia({ audio: true })
-          .then(() => {
-            if (micWarn) micWarn.classList.remove("show");
-            startMic();
-          })
-          .catch(() => setStatus("மைக் அனுமதி மறுக்கப்பட்டது."));
-      }
-    });
-
-    on("resetBtn", "click", () => {
-      boughtItems = [];
+    on("logoutBtn", "click", () => {
+      items = [];
       givenAmount = 0;
-      if (custNameEl) custNameEl.value = "";
-      if (custPhoneEl) custPhoneEl.value = "";
+      setText("transcriptEl", "");
       renderCart();
+      setStatus("பில் மாற்றப்பட்டது / Reset செய்யப்பட்டது");
     });
-
-    let savedName = "SCS Store";
-    let savedPhone = "9655541897";
-    let savedLang = "ta-IN";
-    try {
-      savedName = localStorage.getItem(STORE_NAME_KEY) || "SCS Store";
-      savedPhone = localStorage.getItem(STORE_PHONE_KEY) || "9655541897";
-      savedLang = localStorage.getItem(STORE_LANG_KEY) || "ta-IN";
-    } catch (_) {}
-
-    if (storeNameEl) storeNameEl.textContent = savedName;
-    if (storePhoneEl) storePhoneEl.textContent = savedPhone;
-    setLang(savedLang);
-
-    const editNameEl = document.getElementById("editStoreName");
-    const editPhoneEl = document.getElementById("editStorePhone");
-    if (editNameEl) editNameEl.value = savedName === "SCS Store" ? "" : savedName;
-    if (editPhoneEl) editPhoneEl.value = savedPhone === "9655541897" ? "" : savedPhone;
 
     renderCart();
   </script>
