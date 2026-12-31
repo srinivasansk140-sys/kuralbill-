@@ -426,66 +426,9 @@
     }
 
     .    function sharePdfDirect() {
-      const digits = (custPhoneEl.value || "").replace(/\D/g, "");
-      if (!digits) {
-        setStatus("முதலில் 10 இலக்க கைபேசி எண்ணை உள்ளிடவும்.");
-        speak("கைபேசி எண்ணை உள்ளிடவும்");
-        return;
-      }
-      const waPhone = digits.length === 10 ? "91" + digits : digits;
-      const smsPhone = digits.length === 10 ? "+91" + digits : digits;
-      const bought = getBoughtTotal();
-      const balance = givenAmount - bought;
-
-      const lines = [
-        `*${storeNameEl.textContent}*`,
-        `வாடிக்கையாளர்: ${custNameEl.value || "வாடிக்கையாளர்"}`,
-        ...boughtItems.map(x => `• ${x.label}: ₹${Number(x.amount).toFixed(2)}`),
-        `கொடுத்தது: ₹${givenAmount.toFixed(2)}`,
-        `வாங்கியது: ₹${bought.toFixed(2)}`,
-        `மீதி: ₹${balance.toFixed(2)}`
-      ];
-      const messageText = lines.join("\n");
-      const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(messageText)}`;
-      const smsUrl = `sms:${smsPhone}?body=${encodeURIComponent(messageText)}`;
-
-      let smsTriggered = false;
-      let leftForWhatsApp = false;
-
-      const openSmsFallback = () => {
-        if (smsTriggered) return;
-        smsTriggered = true;
-        window.location.href = smsUrl;
-      };
-
-      const onVisibility = () => {
-        if (document.hidden) {
-          leftForWhatsApp = true;
-        } else if (leftForWhatsApp) {
-          document.removeEventListener("visibilitychange", onVisibility);
-          setTimeout(openSmsFallback, 600);
-        }
-      };
-
-      const afterPrint = () => {
-        window.removeEventListener("afterprint", afterPrint);
-        document.addEventListener("visibilitychange", onVisibility);
-        window.location.href = waUrl;
-        setTimeout(() => {
-          document.removeEventListener("visibilitychange", onVisibility);
-          if (!leftForWhatsApp) openSmsFallback();
-        }, 2500);
-      };
-
-      window.addEventListener("afterprint", afterPrint);
-      window.print();
-      setTimeout(() => {
-        if (!leftForWhatsApp && !smsTriggered) {
-          afterPrint();
-        }
-      }, 1500);
-                     }
-          
+  return;
+    }
+    
 
     function handleTranscript(text, fromVoice = true) {
       const clean = text.trim();
