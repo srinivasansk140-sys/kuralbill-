@@ -425,14 +425,15 @@
       renderCart();
     }
 
-    function sharePdfDirect() {
+    .    function sharePdfDirect() {
       const digits = (custPhoneEl.value || "").replace(/\D/g, "");
       if (!digits) {
         setStatus("முதலில் 10 இலக்க கைபேசி எண்ணை உள்ளிடவும்.");
         speak("கைபேசி எண்ணை உள்ளிடவும்");
         return;
       }
-      const phone = digits.length === 10 ? "91" + digits : digits;
+      const waPhone = digits.length === 10 ? "91" + digits : digits;
+      const smsPhone = digits.length === 10 ? "+91" + digits : digits;
       const bought = getBoughtTotal();
       const balance = givenAmount - bought;
 
@@ -444,19 +445,47 @@
         `வாங்கியது: ₹${bought.toFixed(2)}`,
         `மீதி: ₹${balance.toFixed(2)}`
       ];
-      const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(lines.join("\n"))}`;
+      const messageText = lines.join("\n");
+      const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(messageText)}`;
+      const smsUrl = `sms:${smsPhone}?body=${encodeURIComponent(messageText)}`;
+
+      let smsTriggered = false;
+      let leftForWhatsApp = false;
+
+      const openSmsFallback = () => {
+        if (smsTriggered) return;
+        smsTriggered = true;
+        window.location.href = smsUrl;
+      };
+
+      const onVisibility = () => {
+        if (document.hidden) {
+          leftForWhatsApp = true;
+        } else if (leftForWhatsApp) {
+          document.removeEventListener("visibilitychange", onVisibility);
+          setTimeout(openSmsFallback, 600);
+        }
+      };
 
       const afterPrint = () => {
         window.removeEventListener("afterprint", afterPrint);
-        window.open(waUrl, "_blank", "noopener,noreferrer");
+        document.addEventListener("visibilitychange", onVisibility);
+        window.location.href = waUrl;
+        setTimeout(() => {
+          document.removeEventListener("visibilitychange", onVisibility);
+          if (!leftForWhatsApp) openSmsFallback();
+        }, 2500);
       };
+
       window.addEventListener("afterprint", afterPrint);
       window.print();
       setTimeout(() => {
-        window.removeEventListener("afterprint", afterPrint);
-        window.open(waUrl, "_blank", "noopener,noreferrer");
+        if (!leftForWhatsApp && !smsTriggered) {
+          afterPrint();
+        }
       }, 1500);
-    }
+                     }
+          
 
     function handleTranscript(text, fromVoice = true) {
       const clean = text.trim();
