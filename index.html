@@ -507,7 +507,15 @@
       <button type="button" class="btn-secondary" id="closeSettingsBtn">மூடு</button>
     </div>
   </div>
-
+  <div class="sheet" id="shareSheet">
+    <div class="sheet-card">
+      <strong style="font-size:16px;">பில் அனுப்பு (Share Bill)</strong>
+      <button type="button" class="btn-primary" id="sendWaBtn">WhatsApp-இல் அனுப்பு</button>
+      <button type="button" class="btn-secondary" id="sendSmsBtn">SMS-இல் அனுப்பு</button>
+      <button type="button" class="btn-secondary" id="printPdfBtn">PDF / அச்சு (Print)</button>
+      <button type="button" class="btn-secondary" id="closeShareBtn">மூடு</button>
+    </div>
+  </div>
   <script>
     const on = (id, ev, fn) => {
       const el = document.getElementById(id);
@@ -678,7 +686,7 @@
       if (next) handleVoiceText(next);
     });
 
-    on("sharePdfBtn", "click", () => window.print());
+    on("sharePdfBtn", "click", openShareSheet); 
 
     on("langToggleBtn", "click", (e) => {
       const voiceSel = document.getElementById("voiceLangEl");
@@ -709,7 +717,58 @@
       const sheet = document.getElementById("settingsSheet");
       if (sheet) sheet.classList.remove("open");
     });
+    function buildBillText() {
+      const store = (document.getElementById("storeNameEl")?.textContent || "உங்கள் கடை").trim();
+      const custName = (document.getElementById("custNameEl")?.value || "").trim();
+      const custPhone = (document.getElementById("custPhoneEl")?.value || "").replace(/\D/g, "");
+      const total = items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const balance = givenAmount - total;
+      const lines = items.map((it) => `- ${it.label}: ₹${Number(it.amount).toFixed(2)}`).join("\n");
 
+      return {
+        phone: custPhone,
+        text:
+          `${store} - பில்\n` +
+          (custName ? `வாடிக்கையாளர்: ${custName}\n` : "") +
+          (lines ? `${lines}\n` : "") +
+          `மொத்தம்: ₹${total.toFixed(2)}\n` +
+          `கொடுத்தது: ₹${givenAmount}\n` +
+          `மீதி: ₹${balance}`
+      };
+    }
+
+    function openShareSheet() {
+      const sheet = document.getElementById("shareSheet");
+      if (sheet) sheet.classList.add("open");
+    }
+
+    function closeShareSheet() {
+      const sheet = document.getElementById("shareSheet");
+      if (sheet) sheet.classList.remove("open");
+    }
+
+    on("closeShareBtn", "click", closeShareSheet);
+    on("printPdfBtn", "click", () => {
+      closeShareSheet();
+      window.print();
+    });
+
+    on("sendWaBtn", "click", () => {
+      const { phone, text } = buildBillText();
+      const waPhone = phone ? (phone.length === 10 ? `91${phone}` : phone) : "";
+      const url = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      closeShareSheet();
+      window.open(url, "_blank");
+    });
+
+    on("sendSmsBtn", "click", () => {
+      const { phone, text } = buildBillText();
+      const url = `sms:${phone}?body=${encodeURIComponent(text)}`;
+      closeShareSheet();
+      window.location.href = url;
+    });
     on("logoutBtn", "click", () => {
       items = [];
       givenAmount = 0;
