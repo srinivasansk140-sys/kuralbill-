@@ -545,13 +545,48 @@
       document.getElementById("loginGate")?.classList.add("hidden");
     });
 
-    function normalizeUnits(raw) {
-      return String(raw || "")
-        .replace(/\b(kilo\s*grams?|kilograms?|kilos?|கிலோகிராம்|கிலோ)\b/gi, "kg")
-        .replace(/\b(grams?|gram|கிராம்)\b/gi, "g")
-        .replace(/\s+/g, " ")
-        .trim();
+        function normalizeUnits(raw) {
+      let text = String(raw || "");
+
+      const tamilNums = {
+        "ஒரு": "1",
+        "ஒன்று": "1",
+        "ரெண்டு": "2",
+        "இரண்டு": "2",
+        "மூணு": "3",
+        "மூன்று": "3",
+        "நாலு": "4",
+        "நான்கு": "4",
+        "அஞ்சு": "5",
+        "ஐந்து": "5",
+        "ஆறு": "6",
+        "ஏழு": "7",
+        "எட்டு": "8",
+        "ஒன்பது": "9",
+        "பத்து": "10",
+        "அரை": "0.5",
+        "கால்": "0.25",
+        "முக்கால்": "0.75"
+      };
+
+      text = text.replace(
+        /\b(ஒரு|ஒன்று|ரெண்டு|இரண்டு|மூணு|மூன்று|நாலு|நான்கு|அஞ்சு|ஐந்து|ஆறு|ஏழு|எட்டு|ஒன்பது|பத்து|அரை|கால்|முக்கால்)\s+(கிலோகிராம்|கிலோ|kilo\s*grams?|kilograms?|kilos?)\b/gi,
+        (_, numWord) => `${tamilNums[numWord.toLowerCase()] || numWord} kg`
+      );
+
+      text = text.replace(
+        /(\d+(?:\.\d+)?)\s*(?:kilo\s*grams?|kilograms?|kilos?|கிலோகிராம்|கிலோ)\b/gi,
+        "$1 kg"
+      );
+
+      text = text.replace(
+        /(\d+(?:\.\d+)?)\s*(?:grams?|gram|கிராம்)\b/gi,
+        "$1 g"
+      );
+
+      return text.replace(/\s+/g, " ").trim();
     }
+
 
     function parseBillLine(rawText) {
       const normalized = normalizeUnits(rawText);
