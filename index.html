@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>உங்கள் கடை - குரல் பில்</title>
+  <title>SCS Store - குரல் பில்</title>
   <style>
     :root {
       --teal-light: #17a589;
@@ -29,6 +29,56 @@
       padding-bottom: 118px;
     }
 
+    .login-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: linear-gradient(160deg, var(--teal-light) 0%, var(--teal-mid) 52%, var(--teal-dark) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-gate.hidden { display: none; }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 18px 40px rgba(7, 50, 46, 0.32);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .login-badge {
+      display: inline-block;
+      width: fit-content;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #e6f4f1;
+      color: var(--teal-dark);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .login-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .login-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
     .topbar {
       background: linear-gradient(135deg, var(--teal-light) 0%, var(--teal-mid) 58%, var(--teal-dark) 100%);
       color: #ffffff;
@@ -43,11 +93,7 @@
       box-shadow: 0 4px 14px rgba(10, 79, 74, 0.16);
     }
 
-    .brand-title {
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.2;
-    }
+    .brand-title { font-size: 20px; font-weight: 800; line-height: 1.2; }
 
     .brand-badge {
       display: inline-block;
@@ -59,18 +105,9 @@
       font-weight: 700;
     }
 
-    .brand-sub {
-      margin-top: 5px;
-      font-size: 12px;
-      opacity: 0.95;
-    }
+    .brand-sub { margin-top: 5px; font-size: 12px; opacity: 0.95; }
 
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .lang-pill,
     .gear-btn {
@@ -86,15 +123,8 @@
       justify-content: center;
     }
 
-    .lang-pill {
-      padding: 0 14px;
-      font-size: 14px;
-    }
-
-    .gear-btn {
-      width: 40px;
-      font-size: 18px;
-    }
+    .lang-pill { padding: 0 14px; font-size: 14px; }
+    .gear-btn { width: 40px; font-size: 18px; }
 
     .logout-btn {
       border: none;
@@ -135,18 +165,8 @@
       margin-bottom: 10px;
     }
 
-    .card-title {
-      font-size: 16px;
-      font-weight: 800;
-      line-height: 1.25;
-    }
-
-    .card-hint {
-      font-size: 12px;
-      color: var(--muted);
-      text-align: right;
-      line-height: 1.3;
-    }
+    .card-title { font-size: 16px; font-weight: 800; line-height: 1.25; }
+    .card-hint { font-size: 12px; color: var(--muted); text-align: right; line-height: 1.3; }
 
     .field-input {
       width: 100%;
@@ -185,12 +205,7 @@
       white-space: nowrap;
     }
 
-    .transcript-text {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-      min-height: 24px;
-    }
+    .transcript-text { font-size: 15px; font-weight: 700; color: var(--text); min-height: 24px; }
 
     .cart-row {
       display: flex;
@@ -202,13 +217,7 @@
       font-size: 15px;
     }
 
-    .total-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
+    .total-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .total-label { font-size: 13px; color: var(--muted); font-weight: 700; }
     .total-amount { font-size: 28px; font-weight: 900; color: var(--teal-mid); line-height: 1.15; margin-top: 2px; }
     .total-items { font-size: 13px; color: var(--muted); margin-top: 4px; }
@@ -228,13 +237,7 @@
       gap: 4px;
     }
 
-    .summary-pills {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 12px;
-    }
-
+    .summary-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
     .pill-stat {
       background: var(--pill-bg);
       border-radius: 12px;
@@ -245,27 +248,10 @@
       color: #334155;
     }
 
-    .manual-panel {
-      display: none;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed #cbd5e1;
-    }
-
+    .manual-panel { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #cbd5e1; }
     .manual-panel.open { display: block; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .status-bar {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 6px;
-      min-height: 16px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .status-bar { font-size: 12px; color: var(--muted); margin-top: 6px; min-height: 16px; }
 
     .dock {
       position: fixed;
@@ -288,22 +274,8 @@
       gap: 8px;
     }
 
-    .dock-left {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .hands-lbl {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #334155;
-      cursor: pointer;
-    }
-
+    .dock-left { display: flex; flex-direction: column; gap: 6px; }
+    .hands-lbl { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: #334155; cursor: pointer; }
     .hands-lbl input { width: 15px; height: 15px; margin: 0; }
 
     .manual-btn {
@@ -379,7 +351,7 @@
     .btn-primary {
       border: none;
       border-radius: 12px;
-      padding: 11px 14px;
+      padding: 12px 14px;
       background: var(--teal-mid);
       color: #ffffff;
       font-size: 14px;
@@ -390,7 +362,7 @@
     .btn-secondary {
       border: 1px solid #cbd5e1;
       border-radius: 12px;
-      padding: 11px 14px;
+      padding: 12px 14px;
       background: #f8fafc;
       color: var(--text);
       font-size: 14px;
@@ -399,17 +371,28 @@
     }
 
     @media print {
-      .topbar, .dock, .no-print, .sheet { display: none !important; }
+      .topbar, .dock, .no-print, .sheet, .login-gate { display: none !important; }
       body { background: #ffffff; padding-bottom: 0; }
       .card { box-shadow: none; border-color: #cbd5e1; }
     }
   </style>
 </head>
 <body>
+  <div class="login-gate" id="loginGate">
+    <form class="login-card" id="loginForm">
+      <span class="login-badge">KuralBill · First-Time Setup</span>
+      <h1 class="login-title">SCS Store Login</h1>
+      <p class="login-sub">இந்த உள்நுழைவு ஒரு முறை மட்டுமே தோன்றும். உள்ளே சென்றதும் உங்கள் கடை விவரம் மேலே இருக்கும்.</p>
+      <input type="text" class="field-input" id="loginStoreInput" value="SCS Store" placeholder="கடை பெயர்" required />
+      <input type="tel" class="field-input" id="loginPhoneInput" value="9655541897" placeholder="கைபேசி எண்" required />
+      <button type="submit" class="btn-primary">உள்ளே செல்லவும் (Continue)</button>
+    </form>
+  </div>
+
   <header class="topbar">
     <div>
-      <div class="brand-title" id="storeNameEl">உங்கள் கடை</div>
-      <div class="brand-badge" id="storeModeEl">மொபைல்</div>
+      <div class="brand-title" id="storeNameEl">SCS Store</div>
+      <div class="brand-badge" id="storeModeEl">9655541897</div>
       <div class="brand-sub">Voice Ready · தமிழ் / English</div>
     </div>
     <div class="top-actions">
@@ -426,18 +409,18 @@
         <div class="card-hint">குரலிலும் சொல்லலாம்:<br>"வாடிக்கையாளர் ரமேஷ்"</div>
       </div>
       <input type="text" class="field-input" id="custNameEl" value="பிரகாஷ்" placeholder="வாடிக்கையாளர் பெயர்" />
-      <input type="tel" class="field-input" id="custPhoneEl" value="9787794891" placeholder="கைபேசி எண்" />
+      <input type="tel" class="field-input" id="custPhoneEl" value="9585263491" placeholder="கைபேசி எண்" />
     </section>
 
     <section class="card">
       <div class="card-head">
         <div>
           <div class="card-hint" style="text-align:left; font-weight:700;">கேட்ட குரல் / TRANSCRIPT</div>
-          <div class="transcript-text" id="transcriptEl">பால் ஒரு பாக்கெட் 24 ரூபா</div>
+          <div class="transcript-text" id="transcriptEl">பால் ஒரு பாக்கெட் 24 ரூபாய்</div>
         </div>
         <button type="button" class="mini-btn no-print" id="editTranscriptBtn">+ Edit</button>
       </div>
-      <div class="status-bar" id="statusEl">தயார்</div>
+      <div class="status-bar" id="statusEl">நிறுத்தப்பட்டது</div>
     </section>
 
     <section class="card">
@@ -459,14 +442,14 @@
       </div>
 
       <div class="summary-pills">
-        <div class="pill-stat">கொடுத்தது: <span id="givenSum">₹24</span></div>
-        <div class="pill-stat">வாங்கியது: <span id="recvSum">₹0</span></div>
-        <div class="pill-stat">மீதி: <span id="balSum">₹24</span></div>
+        <div class="pill-stat">கொடுத்தது: <span id="givenSum">₹0</span></div>
+        <div class="pill-stat">வாங்கியது: <span id="recvSum">₹24</span></div>
+        <div class="pill-stat">மீதி: <span id="balSum">₹-24</span></div>
       </div>
 
       <div class="manual-panel no-print" id="manualPanel">
         <div class="grid-2">
-          <input type="text" class="field-input" id="mItem" placeholder="பொருள் பெயர்" />
+          <input type="text" class="field-input" id="mItem" placeholder="பொருள் பெயர் (எ.கா. சர்க்கரை 100 g)" />
           <input type="number" step="0.01" class="field-input" id="mAmt" placeholder="தொகை (₹)" />
         </div>
         <div class="grid-2">
@@ -494,19 +477,6 @@
     </div>
   </footer>
 
-  <div class="sheet" id="settingsSheet">
-    <div class="sheet-card">
-      <strong style="font-size:16px;">கடை அமைப்புகள் (Settings)</strong>
-      <input type="text" class="field-input" id="editStoreName" placeholder="கடை பெயர்" />
-      <input type="text" class="field-input" id="editStoreMode" placeholder="பிரிவு (எ.கா. மொபைல்)" />
-      <select class="field-input" id="voiceLangEl">
-        <option value="ta-IN">தமிழ் (ta-IN)</option>
-        <option value="en-IN">English (en-IN)</option>
-      </select>
-      <button type="button" class="btn-primary" id="saveStoreBtn">சேமி</button>
-      <button type="button" class="btn-secondary" id="closeSettingsBtn">மூடு</button>
-    </div>
-  </div>
   <div class="sheet" id="shareSheet">
     <div class="sheet-card">
       <strong style="font-size:16px;">பில் அனுப்பு (Share Bill)</strong>
@@ -516,24 +486,115 @@
       <button type="button" class="btn-secondary" id="closeShareBtn">மூடு</button>
     </div>
   </div>
+
+  <div class="sheet" id="settingsSheet">
+    <div class="sheet-card">
+      <strong style="font-size:16px;">கடை அமைப்புகள் (Settings)</strong>
+      <input type="text" class="field-input" id="editStoreName" placeholder="கடை பெயர்" />
+      <input type="text" class="field-input" id="editStoreMode" placeholder="கைபேசி எண் / பிரிவு" />
+      <select class="field-input" id="voiceLangEl">
+        <option value="ta-IN">தமிழ் (ta-IN)</option>
+        <option value="en-IN">English (en-IN)</option>
+      </select>
+      <button type="button" class="btn-primary" id="saveStoreBtn">சேமி</button>
+      <button type="button" class="btn-secondary" id="closeSettingsBtn">மூடு</button>
+    </div>
+  </div>
+
   <script>
+    const AUTH_KEY = "kuralbill_auth_v1";
     const on = (id, ev, fn) => {
       const el = document.getElementById(id);
       if (el) el.addEventListener(ev, fn);
     };
-
-    let items = [{ label: "பால் ஒரு பாக்கெட் 24 ரூபா (கொடுத்தது)", amount: 24 }];
-    let givenAmount = 24;
-    let handsFree = false;
-    let listening = false;
-    let rec = null;
-
     const setText = (id, val) => {
       const el = document.getElementById(id);
       if (el) el.textContent = val;
     };
-
     const setStatus = (msg) => setText("statusEl", msg);
+
+    let items = [{ label: "பால் ஒரு பாக்கெட் 24 ரூபாய்", amount: 24 }];
+    let givenAmount = 0;
+    let handsFree = false;
+    let listening = false;
+    let rec = null;
+
+    function initAuth() {
+      const gate = document.getElementById("loginGate");
+      try {
+        const saved = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+        if (saved && saved.loggedIn) {
+          if (saved.storeName) setText("storeNameEl", saved.storeName);
+          if (saved.storePhone) setText("storeModeEl", saved.storePhone);
+          if (gate) gate.classList.add("hidden");
+          return;
+        }
+      } catch (_) {}
+      if (gate) gate.classList.remove("hidden");
+    }
+
+    on("loginForm", "submit", (e) => {
+      e.preventDefault();
+      const storeName = (document.getElementById("loginStoreInput")?.value || "SCS Store").trim();
+      const storePhone = (document.getElementById("loginPhoneInput")?.value || "9655541897").trim();
+      setText("storeNameEl", storeName);
+      setText("storeModeEl", storePhone);
+      try {
+        localStorage.setItem(AUTH_KEY, JSON.stringify({ loggedIn: true, storeName, storePhone }));
+      } catch (_) {}
+      document.getElementById("loginGate")?.classList.add("hidden");
+    });
+
+    function normalizeUnits(raw) {
+      return String(raw || "")
+        .replace(/\b(kilo\s*grams?|kilograms?|kilos?|கிலோகிராம்|கிலோ)\b/gi, "kg")
+        .replace(/\b(grams?|gram|கிராம்)\b/gi, "g")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function parseBillLine(rawText) {
+      const normalized = normalizeUnits(rawText);
+      const currencyMatch = normalized.match(/(\d+(?:\.\d+)?)\s*(?:ரூபாய்|ரூபா|rs\.?|inr|₹)|(?:₹|rs\.?)\s*(\d+(?:\.\d+)?)/i);
+      let amount = null;
+
+      if (currencyMatch) {
+        amount = Number(currencyMatch[1] || currencyMatch[2]);
+      } else {
+        const nums = [...normalized.matchAll(/(\d+(?:\.\d+)?)/g)];
+        if (nums.length >= 2) {
+          amount = Number(nums[nums.length - 1][1]);
+        } else if (nums.length === 1) {
+          const hasWeightUnit = /\d+(?:\.\d+)?\s*(kg|g)\b/i.test(normalized);
+          if (!hasWeightUnit) amount = Number(nums[0][1]);
+        }
+      }
+
+      const label = normalized
+        .replace(/\s*(?:ரூபாய்|ரூபா|rs\.?|inr|₹)\s*$/i, "")
+        .trim();
+
+      return { label, amount };
+    }
+
+    function extractCustomerFromVoice(text) {
+      const t = String(text || "").trim();
+      const phoneMatch = t.match(/(?:போன்|எண்|நம்பர்|மொபைல்|phone|number)\s*[:\-]?\s*([0-9\s]{10,14})/i);
+      const digits = phoneMatch ? phoneMatch[1].replace(/\D/g, "") : "";
+      if (digits.length >= 10) {
+        const phoneEl = document.getElementById("custPhoneEl");
+        if (phoneEl) phoneEl.value = digits.slice(-10);
+        return true;
+      }
+
+      const nameMatch = t.match(/(?:வாடிக்கையாளர்|கஸ்டமர்|பெயர்|customer)\s+([a-zA-Z\u0B80-\u0BFF\s]+?)(?=\s+(?:போன்|எண்|நம்பர்|மொபைல்|phone|number|\d)|$)/i);
+      if (nameMatch && nameMatch[1].trim()) {
+        const nameEl = document.getElementById("custNameEl");
+        if (nameEl) nameEl.value = nameMatch[1].trim();
+        return true;
+      }
+      return false;
+    }
 
     function speak(text) {
       if (!("speechSynthesis" in window)) return;
@@ -571,26 +632,46 @@
     function addItem(label, amount) {
       const num = Number(amount);
       if (!Number.isFinite(num) || num <= 0) return;
-      items.push({ label: label || "பொருள்", amount: num });
+      items.push({ label: normalizeUnits(label) || "பொருள்", amount: num });
       renderCart();
     }
 
     function handleVoiceText(text) {
-      const clean = String(text || "").trim();
+      const clean = normalizeUnits(text);
       if (!clean) return;
       setText("transcriptEl", clean);
 
-      const m = clean.match(/(\d+(?:\.\d+)?)/);
-      if (m) {
-        const amt = Number(m[1]);
-        if (clean.includes("கொடுத்த") || clean.toLowerCase().includes("given")) {
-          givenAmount = amt;
+      if (extractCustomerFromVoice(clean)) {
+        const nameVal = document.getElementById("custNameEl")?.value || "";
+        const phoneVal = document.getElementById("custPhoneEl")?.value || "";
+        setStatus(`வாடிக்கையாளர் புதுப்பிக்கப்பட்டது: ${nameVal} ${phoneVal}`);
+        speak(`வாடிக்கையாளர் ${nameVal} சேர்க்கப்பட்டது`);
+        return;
+      }
+
+      const { label, amount } = parseBillLine(clean);
+      if (amount !== null && Number.isFinite(amount) && amount > 0) {
+        const isGiven = /(கொடுத்த|கொடுத்தது|given|paid|cash)/i.test(clean) && !/(வாங்கிய|பொருள்|சர்க்கரை|பால்)/i.test(clean);
+        const total = items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+
+        if (isGiven) {
+          givenAmount += amount;
           renderCart();
-          speak(`கொடுத்தது ${amt} ரூபாய்`);
+          const balance = givenAmount - total;
+          const msg = balance >= 0
+            ? `கொடுத்தது ${givenAmount} ரூபாய். நீங்கள் வாடிக்கையாளருக்கு ${balance} ரூபாய் தர வேண்டும்.`
+            : `கொடுத்தது ${givenAmount} ரூபாய். வாடிக்கையாளர் இன்னும் ${Math.abs(balance)} ரூபாய் தர வேண்டும்.`;
+          setStatus(`கொடுத்தது ₹${givenAmount.toFixed(2)} · மீதி ₹${balance.toFixed(2)}`);
+          speak(msg);
           return;
         }
-        addItem(clean, amt);
-        speak(`${clean} சேர்க்கப்பட்டது`);
+
+        addItem(label, amount);
+        const newTotal = items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+        setStatus(`சேர்க்கப்பட்டது · மொத்த வாங்கியது ₹${newTotal.toFixed(2)}`);
+        speak(`${label} ${amount} ரூபாய். மொத்தம் ${newTotal} ரூபாய்`);
+      } else {
+        setStatus("தொகை தெளிவாக இல்லை; எ.கா: சர்க்கரை 100 g 10 ரூபாய்");
       }
     }
 
@@ -606,8 +687,7 @@
         rec.lang = (langSel && langSel.value) || "ta-IN";
         rec.continuous = handsFree;
         listening = true;
-        const micBtn = document.getElementById("micBtn");
-        if (micBtn) micBtn.classList.add("listening");
+        document.getElementById("micBtn")?.classList.add("listening");
         setStatus("கேட்கிறது... பேசுங்கள்");
 
         rec.onresult = (e) => {
@@ -616,7 +696,7 @@
         };
         rec.onerror = (e) => {
           listening = false;
-          if (micBtn) micBtn.classList.remove("listening");
+          document.getElementById("micBtn")?.classList.remove("listening");
           setStatus("மைக் பிழை: " + ((e && e.error) || "அனுமதி இல்லை"));
         };
         rec.onend = () => {
@@ -624,7 +704,7 @@
             try { rec.start(); } catch (_) {}
           } else {
             listening = false;
-            if (micBtn) micBtn.classList.remove("listening");
+            document.getElementById("micBtn")?.classList.remove("listening");
             setStatus("நிறுத்தப்பட்டது");
           }
         };
@@ -643,28 +723,26 @@
       }
     });
 
-    on("handsFree", "change", (e) => {
-      handsFree = Boolean(e.target && e.target.checked);
-    });
-
-    on("manualToggle", "click", () => {
-      const p = document.getElementById("manualPanel");
-      if (p) p.classList.toggle("open");
-    });
+    on("handsFree", "change", (e) => { handsFree = Boolean(e.target && e.target.checked); });
+    on("manualToggle", "click", () => document.getElementById("manualPanel")?.classList.toggle("open"));
 
     on("mAddBtn", "click", () => {
       const itemEl = document.getElementById("mItem");
       const amtEl = document.getElementById("mAmt");
       const typeEl = document.getElementById("mType");
-      const label = (itemEl && itemEl.value.trim()) || "பொருள்";
-      const amt = Number(amtEl && amtEl.value);
+      const rawLabel = (itemEl && itemEl.value.trim()) || "";
+      const parsed = parseBillLine(rawLabel);
+      const amt = Number(amtEl && amtEl.value) || parsed.amount;
+      const label = parsed.label || "பொருள்";
       if (!Number.isFinite(amt) || amt <= 0) return;
+
       if (typeEl && typeEl.value === "given") {
-        givenAmount = amt;
+        givenAmount += amt;
         renderCart();
       } else {
         addItem(label, amt);
       }
+      setText("transcriptEl", `${label} ${amt} ரூபாய்`);
       if (itemEl) itemEl.value = "";
       if (amtEl) amtEl.value = "";
     });
@@ -677,48 +755,21 @@
 
     on("speakTotalBtn", "click", () => {
       const total = items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      speak(`மொத்த தொகை ${total} ரூபாய்`);
+      const balance = givenAmount - total;
+      const msg = balance >= 0
+        ? `மொத்த வாங்கியது ${total} ரூபாய். கொடுத்தது ${givenAmount} ரூபாய். நீங்கள் ${balance} ரூபாய் தர வேண்டும்.`
+        : `மொத்த வாங்கியது ${total} ரூபாய். கொடுத்தது ${givenAmount} ரூபாய். வாடிக்கையாளர் ${Math.abs(balance)} ரூபாய் தர வேண்டும்.`;
+      speak(msg);
     });
 
     on("editTranscriptBtn", "click", () => {
       const el = document.getElementById("transcriptEl");
-      const next = prompt("குரல் உரையைத் திருத்தவும்:", (el && el.textContent) || "");
+      const next = prompt("குரல் உரையைத் திருத்தவும் (எ.கா. சர்க்கரை 100 g 10 ரூபாய்):", (el && el.textContent) || "");
       if (next) handleVoiceText(next);
     });
 
-    on("sharePdfBtn", "click", openShareSheet); 
-
-    on("langToggleBtn", "click", (e) => {
-      const voiceSel = document.getElementById("voiceLangEl");
-      const isTa = e.target.textContent.trim() === "தமிழ்";
-      e.target.textContent = isTa ? "EN" : "தமிழ்";
-      if (voiceSel) voiceSel.value = isTa ? "en-IN" : "ta-IN";
-    });
-
-    on("settingsToggle", "click", () => {
-      const sheet = document.getElementById("settingsSheet");
-      const nameEl = document.getElementById("editStoreName");
-      const modeEl = document.getElementById("editStoreMode");
-      if (nameEl) nameEl.value = document.getElementById("storeNameEl").textContent;
-      if (modeEl) modeEl.value = document.getElementById("storeModeEl").textContent;
-      if (sheet) sheet.classList.add("open");
-    });
-
-    on("closeSettingsBtn", "click", () => {
-      const sheet = document.getElementById("settingsSheet");
-      if (sheet) sheet.classList.remove("open");
-    });
-
-    on("saveStoreBtn", "click", () => {
-      const nameVal = (document.getElementById("editStoreName").value || "").trim();
-      const modeVal = (document.getElementById("editStoreMode").value || "").trim();
-      if (nameVal) setText("storeNameEl", nameVal);
-      if (modeVal) setText("storeModeEl", modeVal);
-      const sheet = document.getElementById("settingsSheet");
-      if (sheet) sheet.classList.remove("open");
-    });
     function buildBillText() {
-      const store = (document.getElementById("storeNameEl")?.textContent || "உங்கள் கடை").trim();
+      const store = (document.getElementById("storeNameEl")?.textContent || "SCS Store").trim();
       const custName = (document.getElementById("custNameEl")?.value || "").trim();
       const custPhone = (document.getElementById("custPhoneEl")?.value || "").replace(/\D/g, "");
       const total = items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
@@ -737,46 +788,93 @@
       };
     }
 
-    function openShareSheet() {
-      const sheet = document.getElementById("shareSheet");
-      if (sheet) sheet.classList.add("open");
+    function openShareSheet() { document.getElementById("shareSheet")?.classList.add("open"); }
+    function closeShareSheet() { document.getElementById("shareSheet")?.classList.remove("open"); }
+
+    async function copyFallback(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        }
+      } catch (_) {}
     }
 
-    function closeShareSheet() {
-      const sheet = document.getElementById("shareSheet");
-      if (sheet) sheet.classList.remove("open");
-    }
-
+    on("sharePdfBtn", "click", openShareSheet);
     on("closeShareBtn", "click", closeShareSheet);
     on("printPdfBtn", "click", () => {
       closeShareSheet();
       window.print();
     });
 
-    on("sendWaBtn", "click", () => {
+    on("sendWaBtn", "click", async () => {
       const { phone, text } = buildBillText();
       const waPhone = phone ? (phone.length === 10 ? `91${phone}` : phone) : "";
-      const url = waPhone
-        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`
-        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      const encoded = encodeURIComponent(text);
+      const appUrl = waPhone
+        ? `whatsapp://send?phone=${waPhone}&text=${encoded}`
+        : `whatsapp://send?text=${encoded}`;
+      const webUrl = waPhone
+        ? `https://wa.me/${waPhone}?text=${encoded}`
+        : `https://wa.me/?text=${encoded}`;
       closeShareSheet();
-      window.open(url, "_blank");
+      await copyFallback(text);
+      window.location.href = appUrl;
+      setTimeout(() => {
+        if (!document.hidden) window.open(webUrl, "_blank") || (window.location.href = webUrl);
+      }, 900);
     });
 
-    on("sendSmsBtn", "click", () => {
+    on("sendSmsBtn", "click", async () => {
       const { phone, text } = buildBillText();
       const url = `sms:${phone}?body=${encodeURIComponent(text)}`;
       closeShareSheet();
+      await copyFallback(text);
       window.location.href = url;
     });
+
+    on("langToggleBtn", "click", (e) => {
+      const voiceSel = document.getElementById("voiceLangEl");
+      const isTa = e.target.textContent.trim() === "தமிழ்";
+      e.target.textContent = isTa ? "EN" : "தமிழ்";
+      if (voiceSel) voiceSel.value = isTa ? "en-IN" : "ta-IN";
+    });
+
+    on("settingsToggle", "click", () => {
+      const sheet = document.getElementById("settingsSheet");
+      const nameEl = document.getElementById("editStoreName");
+      const modeEl = document.getElementById("editStoreMode");
+      if (nameEl) nameEl.value = document.getElementById("storeNameEl").textContent;
+      if (modeEl) modeEl.value = document.getElementById("storeModeEl").textContent;
+      if (sheet) sheet.classList.add("open");
+    });
+
+    on("closeSettingsBtn", "click", () => document.getElementById("settingsSheet")?.classList.remove("open"));
+
+    on("saveStoreBtn", "click", () => {
+      const nameVal = (document.getElementById("editStoreName")?.value || "").trim();
+      const modeVal = (document.getElementById("editStoreMode")?.value || "").trim();
+      if (nameVal) setText("storeNameEl", nameVal);
+      if (modeVal) setText("storeModeEl", modeVal);
+      try {
+        localStorage.setItem(AUTH_KEY, JSON.stringify({
+          loggedIn: true,
+          storeName: document.getElementById("storeNameEl").textContent,
+          storePhone: document.getElementById("storeModeEl").textContent
+        }));
+      } catch (_) {}
+      document.getElementById("settingsSheet")?.classList.remove("open");
+    });
+
     on("logoutBtn", "click", () => {
       items = [];
       givenAmount = 0;
       setText("transcriptEl", "");
       renderCart();
-      setStatus("பில் மாற்றப்பட்டது / Reset செய்யப்பட்டது");
+      try { localStorage.removeItem(AUTH_KEY); } catch (_) {}
+      document.getElementById("loginGate")?.classList.remove("hidden");
     });
 
+    initAuth();
     renderCart();
   </script>
 </body>
